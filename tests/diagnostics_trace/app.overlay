@@ -1,0 +1,41 @@
+/ {
+	chosen {
+		dovecave,diagnostics = &dovecave_diag_ram;
+	};
+
+	/* The last 4 KB of the RAM. QEMU keeps the RAM over a software reset. */
+	dovecave_diag_ram: memory@383ff000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x383ff000 0x1000>;
+		zephyr,memory-region = "DovecaveDiag";
+	};
+
+	courier_sim_flash: courier_sim_flash {
+		compatible = "zephyr,sim-flash";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		erase-value = <0xff>;
+
+		courier_flash: courier_flash@0 {
+			compatible = "soc-nv-flash";
+			erase-block-size = <4096>;
+			write-block-size = <16>;
+			reg = <0x0 0x9000>;
+
+			partitions {
+				compatible = "fixed-partitions";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				storage_partition: partition@0 {
+					label = "storage";
+					reg = <0x0 0x9000>;
+				};
+			};
+		};
+	};
+};
+
+&ssram2_3 {
+	reg = <0x38000000 0x3ff000>;
+};

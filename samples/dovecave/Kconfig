@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config SAMPLE_TEST_NEVER_CONFIRM
+	bool "Test image: never confirms itself"
+	help
+	  For the test of the way back. The device returns to the previous image.
+
+config SAMPLE_TEST_CRASH
+	bool "Test image: shell commands that crash the device"
+	depends on DOVECAVE_DIAGNOSTICS
+
+source "Kconfig.zephyr"

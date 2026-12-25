@@ -1,0 +1,253 @@
+# Dovecave SDK for Zephyr.
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig DOVECAVE
+	bool "Dovecave client (experimental, no cryptographic review)"
+	depends on COURIER_CLIENT
+	select FLASH
+	select FLASH_MAP
+	select FLASH_PAGE_LAYOUT
+	select HWINFO
+	select NVS
+	select REBOOT
+	help
+	  Introduces the device to the server Dovecave, sends measurements,
+	  applies the configuration and executes the commands. Interface:
+	  dovecave/dovecave.h. The devicetree needs a partition with the label
+	  dovecave_partition for the records of the SDK.
+
+if DOVECAVE
+
+config DOVECAVE_VERSION
+	string "Version of the firmware in the message hello"
+	default "$(APPVERSION)"
+	help
+	  1 to 40 characters. The default comes from the file VERSION of the
+	  application.
+
+config DOVECAVE_VALUES_MAX
+	int "Values in one measurement"
+	default 4
+	range 1 16
+
+config DOVECAVE_RECORDS_MAX
+	int "Measurements that can wait in the RAM"
+	default 64
+	range 1 1024
+	help
+	  Each one needs 24 bytes and 24 bytes per value on a 32-bit CPU. If the
+	  memory is full, the oldest measurement is deleted, and the server gets
+	  the number of deleted ones.
+
+config DOVECAVE_THREAD_STACK_SIZE
+	int "Stack size of the thread of the SDK in bytes"
+	default 4096
+	help
+	  The functions measure and self_test of the application use this stack.
+
+config DOVECAVE_THREAD_PRIORITY
+	int "Priority of the thread of the SDK"
+	default 8
+	help
+	  A preemptible priority below the one of the Courier thread.
+
+config DOVECAVE_IDENTIFY_LED
+	bool "The command identify blinks the LEDs led0 to led2"
+	default y
+	depends on $(dt_alias_enabled,led0)
+	select GPIO
+	help
+	  Used if the application has no function identify.
+
+config DOVECAVE_IDENTIFY_GREEN
+	bool "Identify blinks green instead of white"
+	depends on DOVECAVE_IDENTIFY_LED
+	help
+	  Uses led1 only. It makes two releases visibly different.
+
+config DOVECAVE_SHELL
+	bool "Shell commands dovecave set, status, hello, update"
+	depends on SHELL
+	default y if SHELL
+
+endif # DOVECAVE
+
+config DOVECAVE_FW_SEQUENCE
+	int "Sequence number of this image"
+	default 1 if DOVECAVE
+	default 0
+	range 0 2147483647
+	depends on DOVECAVE || DOVECAVE_FW_UPDATE
+	help
+	  The device refuses updates with this number or a lower one. Increase
+	  it with each release. 0 records nothing: a new device then accepts
+	  every signed release, also an old one. The message hello has the
+	  number too.
+
+menuconfig DOVECAVE_FW_UPDATE
+	bool "Firmware update with a trial boot by MCUboot"
+	depends on COURIER_CLIENT
+	select COURIER_EXTENSION
+	select COURIER_FW_UPDATE
+	select STREAM_FLASH
+	select IMG_MANAGER
+	help
+	  Courier verifies the SUIT manifest and the image. The SDK writes the
+	  image into the second slot of MCUboot and asks for a trial. MCUboot
+	  verifies the installed image again. The devicetree needs
+	  slot0_partition and slot1_partition. The second slot needs a memory
+	  without an erase before a write, for example RRAM, or sectors of 4 KB
+	  or a whole fraction of it. With another memory the device rejects
+	  every offer.
+
+if DOVECAVE_FW_UPDATE
+
+config DOVECAVE_FW_AUTHOR_KEY
+	string "Public P-256 key of the firmware author, 130 hex digits"
+	help
+	  Output of "courier-suit-tool public --key FILE". scripts/fw-keys.sh
+	  creates a key for tests. Without a key the device refuses every
+	  update. The key is part of the image.
+
+config DOVECAVE_FW_AUTHOR_KEY_2
+	string "Second author key, for a change of the key"
+
+config DOVECAVE_FW_VENDOR_ID
+	string "Vendor identifier, a UUID in 32 hex digits"
+	help
+	  Create one for your company, for example with uuidgen.
+
+config DOVECAVE_FW_CLASS_ID
+	string "Class identifier, a UUID in 32 hex digits"
+	help
+	  One identifier per hardware variant. A device refuses firmware for
+	  another class.
+
+config DOVECAVE_FW_IMAGE_IN_SECOND_SECTOR
+	bool "The new image starts in the second sector of its slot"
+	default y if MCUBOOT_BOOTLOADER_MODE_SWAP_USING_OFFSET
+	help
+	  MCUboot expects this layout with "swap using offset". Set the option by
+	  hand only if the image does not know the mode of its bootloader, as on
+	  native_sim.
+
+config DOVECAVE_FW_TRIAL_TIMEOUT_S
+	int "Seconds for the self test of a new image"
+	default 300
+	range 10 86400
+	help
+	  A new image that does not report the result of its test in this time is
+	  reverted. The Courier thread counts the time from its start. A
+	  timer that starts before main() resets the device 30 s after this time,
+	  also if Courier never started. MCUboot restores the previous image
+	  at that reset.
+
+config DOVECAVE_FW_TRIAL_WATCHDOG
+	bool "Hardware watchdog during the trial of a new image"
+	depends on $(dt_alias_enabled,watchdog0)
+	default y if SOC_FAMILY_NORDIC_NRF
+	select WATCHDOG
+	help
+	  Starts the watchdog of the devicetree alias watchdog0 before main() if
+	  the image runs for a trial. It resets the device 60 s after
+	  DOVECAVE_FW_TRIAL_TIMEOUT_S, also if the kernel hangs. The SDK stops
+	  the watchdog after the confirmation, or feeds it if it cannot stop.
+	  A confirmed image does not start it. Disable this option if the
+	  application uses this watchdog itself. Not tested on hardware.
+
+endif # DOVECAVE_FW_UPDATE
+
+menuconfig DOVECAVE_DIAGNOSTICS
+	bool "Diagnostics: send a report after a crash"
+	select COURIER_EXTENSION
+	depends on ARMV7_M_ARMV8_M_MAINLINE || ARCH_POSIX
+	select EXTRA_EXCEPTION_INFO if ARMV7_M_ARMV8_M_MAINLINE
+	select HWINFO
+	select THREAD_NAME
+	help
+	  After a crash and a restart the device sends the reason, the thread,
+	  the return addresses, the build ID and the version to the server
+	  (docs/diagnostics.md). It never sends memory. The devicetree needs the
+	  chosen node dovecave,diagnostics: RAM that a restart does not change.
+
+	  Tested on an nRF5340. Not tested on an nRF54L15.
+
+if DOVECAVE_DIAGNOSTICS
+
+config DOVECAVE_DIAGNOSTICS_LOG
+	bool "Send the last log lines too"
+	depends on LOG_MODE_DEFERRED
+	select LOG_OUTPUT
+	help
+	  Log lines can contain personal data or secrets if a module writes them
+	  into its log. Check the messages of the application before you switch
+	  this on. The data of LOG_HEXDUMP_* is never recorded.
+
+if DOVECAVE_DIAGNOSTICS_LOG
+
+config DOVECAVE_DIAGNOSTICS_LOG_LEVEL
+	int "Highest level of the recorded lines"
+	default 2
+	range 1 4
+	help
+	  1 errors, 2 also warnings, 3 also information, 4 also debug. The
+	  recorder sees only the levels that the modules compile in.
+
+config DOVECAVE_DIAGNOSTICS_LOG_SIZE
+	int "Bytes for the last log lines"
+	default 2048
+	range 512 3072
+
+config DOVECAVE_DIAGNOSTICS_LOG_ON_REQUEST
+	bool "The server may ask for the log lines"
+	default y
+	help
+	  Adds the resource "diag/log".
+
+endif # DOVECAVE_DIAGNOSTICS_LOG
+
+config DOVECAVE_DIAGNOSTICS_ENABLED
+	bool "On until the application calls dovecave_diagnostics_enable()"
+	default y
+	help
+	  Disable this option if the user of the device has to agree first.
+
+config DOVECAVE_DIAGNOSTICS_VERSION
+	string "Version of the firmware in the report"
+	default "$(APP_VERSION_EXTENDED_STRING)"
+	help
+	  1 to 40 characters. The default comes from the file VERSION of the
+	  application.
+
+config DOVECAVE_DIAGNOSTICS_DATA_ID
+	int "First of 11 record identifiers for courier_data_store()"
+	default 4080
+	range 0 4085
+
+config DOVECAVE_DIAGNOSTICS_STACK_SIZE
+	int "Stack size of the diagnostics thread in bytes"
+	default 1536
+	help
+	  The thread stores the report and starts the messages.
+
+config DOVECAVE_DIAGNOSTICS_SIM_BUILD_ID
+	string "native_sim: build ID, 16 to 40 hexadecimal digits"
+	depends on ARCH_POSIX
+	help
+	  For tests with a server. Empty: eight zero bytes.
+
+config DOVECAVE_DIAGNOSTICS_SIM_TRACE
+	string "native_sim: addresses, 8 hexadecimal digits each"
+	depends on ARCH_POSIX
+	help
+	  The simulated CPU has no registers. Empty: no addresses.
+
+endif # DOVECAVE_DIAGNOSTICS
+
+if DOVECAVE || DOVECAVE_FW_UPDATE || DOVECAVE_DIAGNOSTICS
+
+module = DOVECAVE
+module-str = dovecave
+source "subsys/logging/Kconfig.template.log_config"
+
+endif

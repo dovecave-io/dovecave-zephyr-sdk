@@ -1,0 +1,8 @@
+# Radio image for a chip with a network core. Has no effect on the other boards.
+config NRF_DEFAULT_IPC_RADIO
+	default y
+
+config NETCORE_IPC_RADIO_BT_HCI_IPC
+	default y
+
+source "share/sysbuild/Kconfig"

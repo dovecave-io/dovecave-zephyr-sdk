@@ -1,0 +1,16 @@
+sample:
+  name: Dovecave
+  description: Complete device for the server Dovecave
+common:
+  tags:
+    - courier
+    - bluetooth
+  # tests/contract checks the messages.
+  build_only: true
+tests:
+  sample.dovecave.dovecave:
+    platform_allow:
+      - native_sim/native/64
+      - thingy53/nrf5340/cpuapp
+    integration_platforms:
+      - native_sim/native/64

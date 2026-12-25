@@ -1,0 +1,22 @@
+/*
+ * nRF54L15: the last 4 KB of the RAM for CONFIG_DOVECAVE_DIAGNOSTICS. No image initializes them, so
+ * their content survives a software reset (docs/diagnostics.md, Section 8).
+ *
+ * MCUboot runs before the application in the same RAM. Its image needs this file too.
+ */
+/ {
+	chosen {
+		dovecave,diagnostics = &dovecave_diag_ram;
+	};
+
+	dovecave_diag_ram: memory@2003f000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x2003f000 0x1000>;
+		zephyr,memory-region = "DovecaveDiag";
+	};
+};
+
+&cpuapp_sram {
+	reg = <0x20000000 0x3f000>;
+	ranges = <0x0 0x20000000 0x3f000>;
+};

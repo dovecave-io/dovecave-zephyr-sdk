@@ -1,0 +1,18 @@
+/*
+ * native_sim: a partition of the flash simulator stands for the RAM of CONFIG_DOVECAVE_DIAGNOSTICS.
+ * It is in the flash file, so its content survives the end of the process.
+ */
+/ {
+	chosen {
+		dovecave,diagnostics = &dovecave_diag_partition;
+	};
+};
+
+&flash0 {
+	partitions {
+		dovecave_diag_partition: partition@110000 {
+			label = "dovecave-diagnostics";
+			reg = <0x00110000 0x00001000>;
+		};
+	};
+};

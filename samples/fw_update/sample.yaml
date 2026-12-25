@@ -1,0 +1,15 @@
+sample:
+  name: Dovecave firmware update
+  description: Signed firmware update with a trial boot
+common:
+  tags:
+    - courier
+    - bluetooth
+    - mcuboot
+  # The test against a server and a gateway is scripts/test-samples.sh. The nRF54L15 image needs
+  # keys: scripts/build-boards.sh builds it.
+  build_only: true
+tests:
+  sample.dovecave.fw_update:
+    platform_allow:
+      - native_sim/native/64

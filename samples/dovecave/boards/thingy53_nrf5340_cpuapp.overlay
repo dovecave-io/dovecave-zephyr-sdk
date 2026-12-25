@@ -1,0 +1,12 @@
+/ {
+	chosen {
+		dovecave,diagnostics = &dovecave_diag_ram;
+	};
+
+	/* The partition dovecave_diag in pm_static_*.yml. */
+	dovecave_diag_ram: memory@2006f000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x2006f000 0x1000>;
+		zephyr,memory-region = "DovecaveDiag";
+	};
+};

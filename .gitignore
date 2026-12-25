@@ -1,0 +1,8 @@
+/build/
+/keys/
+__pycache__/
+*.pem
+*.cred
+# Output of scripts/provision.py
+/*.json
+/samples/**/product.conf

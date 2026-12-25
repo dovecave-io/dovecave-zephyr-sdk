@@ -1,0 +1,6 @@
+#include "../../common/diagnostics_nrf54l15.dtsi"
+
+/* For the command "crash watchdog". The board has the alias watchdog0 for it. */
+&wdt31 {
+	status = "okay";
+};

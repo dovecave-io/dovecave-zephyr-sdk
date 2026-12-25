@@ -1,0 +1,35 @@
+# West manifest of the Dovecave SDK for Zephyr. Two uses:
+#
+# 1. As the manifest of a workspace, to build the samples:
+#      west init -l dovecave-zephyr-sdk && west update
+# 2. As a project in the manifest of an application, with import. docs/getting-started.md.
+manifest:
+  self:
+    path: dovecave-zephyr-sdk
+
+  projects:
+    # The revision that the tests of this repository use. A later one is not tested.
+    - name: zephyr
+      url: https://github.com/zephyrproject-rtos/zephyr
+      revision: df244464c2b6a0aab9fedd6db440a3e6a5bfea94
+      import:
+        # Only what the samples need. Add the HAL of your chip in your own manifest.
+        name-allowlist:
+          - cmsis_6
+          - hal_nordic
+          - mbedtls
+          - mcuboot
+          - tf-psa-crypto
+          - zcbor
+
+    # Courier library for Zephyr. Its own manifest is not imported: the revisions are here.
+    - name: courier-zephyr
+      url: https://codeberg.org/fschuette/courier-zephyr
+      revision: c496af12ca88f0d720696e5b9f2cd0dd429fbbb7
+      path: courier-zephyr
+
+    # Protocol core in Rust. The Courier library looks for it beside its repository.
+    - name: courier
+      url: https://codeberg.org/fschuette/courier
+      revision: 7c4d7a4810dad705d0e78291f5e1f66a8ab17592
+      path: courier

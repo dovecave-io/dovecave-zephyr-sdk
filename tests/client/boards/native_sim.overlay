@@ -1,0 +1,10 @@
+#include "../../../samples/common/native_sim_rram.dtsi"
+
+&flash0 {
+	partitions {
+		dovecave_partition: partition@106000 {
+			label = "dovecave";
+			reg = <0x00106000 0x00006000>;
+		};
+	};
+};

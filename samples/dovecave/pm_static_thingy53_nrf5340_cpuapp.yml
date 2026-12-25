@@ -1,0 +1,66 @@
+# Layout of the board (zephyr/boards/nordic/thingy53) with one change: the last 24 KB of
+# settings_storage are nvs_storage. Courier uses settings_storage alone, this application
+# uses nvs_storage. Without the entry the partition manager puts nvs_storage into the slot of the
+# application, and an update by MCUboot overwrites it.
+app:
+  address: 0x10200
+  region: flash_primary
+  size: 0xdfe00
+mcuboot:
+  address: 0x0
+  region: flash_primary
+  size: 0x10000
+mcuboot_pad:
+  address: 0x10000
+  region: flash_primary
+  size: 0x200
+mcuboot_primary:
+  address: 0x10000
+  orig_span: &id001
+  - mcuboot_pad
+  - app
+  region: flash_primary
+  size: 0xe0000
+  span: *id001
+mcuboot_primary_app:
+  address: 0x10200
+  orig_span: &id002
+  - app
+  region: flash_primary
+  size: 0xdfe00
+  span: *id002
+settings_storage:
+  address: 0xf0000
+  region: flash_primary
+  size: 0xa000
+nvs_storage:
+  address: 0xfa000
+  region: flash_primary
+  size: 0x6000
+# One sector more than the primary slot: swap using offset.
+mcuboot_secondary:
+  address: 0x00000
+  size: 0xe1000
+  device: MX25R64
+  region: external_flash
+external_flash:
+  address: 0xe1000
+  size: 0x71f000
+  device: MX25R64
+  region: external_flash
+# Used by the bootloader of the network core.
+pcd_sram:
+  address: 0x20000000
+  size: 0x2000
+  region: sram_primary
+# Crash record of the Dovecave diagnostics. No image initializes it, so it survives a software reset.
+# The bootloader and the application have the same layout.
+dovecave_diag:
+  address: 0x2006f000
+  size: 0x1000
+  region: sram_primary
+# Shared memory with the network core, at the place that the partition manager gives it otherwise.
+rpmsg_nrf53_sram:
+  address: 0x20070000
+  size: 0x10000
+  region: sram_primary

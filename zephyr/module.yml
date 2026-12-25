@@ -1,0 +1,12 @@
+# Zephyr module description. West loads the module from the manifest. Without a manifest, pass
+# -DZEPHYR_EXTRA_MODULES="<path to courier-zephyr>;<path to this repository>".
+name: dovecave-zephyr-sdk
+build:
+  cmake: .
+  kconfig: Kconfig
+  depends:
+    - courier-zephyr
+samples:
+  - samples
+tests:
+  - tests

@@ -1,0 +1,2 @@
+#include "../../common/native_sim_rram.dtsi"
+#include "../../common/diagnostics_native_sim.dtsi"

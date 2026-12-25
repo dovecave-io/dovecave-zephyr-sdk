@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+source "Kconfig.zephyr"
+
+config SAMPLE_BOOTLOADER_LOCKS_DEBUG_PORT
+	bool "MCUboot of this build locks the debug port"
+	help
+	  Set by sysbuild.cmake with SB_CONFIG_SAMPLE_PRODUCTION=y, and by
+	  nothing else. The device image refuses to build with a debug port lock
+	  if MCUboot does not have the lock too.

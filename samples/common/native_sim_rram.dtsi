@@ -1,0 +1,11 @@
+/*
+ * Storage of native_sim like the RRAM of the nRF54L15: 9 sectors of 4 KB, write lines of
+ * 16 bytes. Together with CONFIG_FLASH_SIMULATOR_EXPLICIT_ERASE=n (no erase before a write).
+ */
+&flash0 {
+	write-block-size = <16>;
+};
+
+&storage_partition {
+	reg = <0x000fc000 0x00009000>;
+};

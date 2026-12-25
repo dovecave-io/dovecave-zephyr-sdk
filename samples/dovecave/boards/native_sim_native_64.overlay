@@ -1,0 +1,11 @@
+#include "../../common/native_sim_rram.dtsi"
+
+/* The records of this application. The storage partition belongs to Courier alone. */
+&flash0 {
+	partitions {
+		dovecave_partition: partition@106000 {
+			label = "dovecave";
+			reg = <0x00106000 0x00006000>;
+		};
+	};
+};

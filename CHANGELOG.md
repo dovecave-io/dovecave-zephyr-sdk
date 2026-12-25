@@ -1,0 +1,31 @@
+# Changelog
+
+## Unreleased
+
+First version. The code comes from the repository `courier-zephyr-sdk`, which is
+now divided: messages are in the Courier library (`courier-zephyr`), and the
+device management is here.
+
+Added:
+
+- `dovecave/dovecave.h`: the client for Dovecave. Before, it was the source of the
+  sample `dovecave`.
+- `dovecave/update.h`: firmware update with MCUboot. The self-test was a member of
+  `struct courier_client_config`.
+- `dovecave/diagnostics.h`: crash reports, was `courier/diagnostics.h`
+- Tests `client` and the scenario `dovecave`
+
+Changed for an application of `courier-zephyr-sdk`:
+
+| Before | Now |
+|--------|-----|
+| `courier_diagnostics_*`, `CONFIG_COURIER_DIAGNOSTICS*` | `dovecave_diagnostics_*`, `CONFIG_DOVECAVE_DIAGNOSTICS*` |
+| Chosen node `courier,diagnostics` | `dovecave,diagnostics` |
+| `CONFIG_COURIER_FW_UPDATE` | `CONFIG_DOVECAVE_FW_UPDATE` |
+| `CONFIG_COURIER_FW_AUTHOR_KEY`, `_VENDOR_ID`, `_CLASS_ID`, `_SEQUENCE` and others | `CONFIG_DOVECAVE_FW_*` |
+| `.self_test` of `struct courier_client_config` | `.self_test` of `struct dovecave_config`, or `dovecave_update_self_test_set()` |
+| `courier fw` in the shell | `dovecave update` |
+
+Not changed: the messages, the identifiers of the records in the storage and the
+partitions. A device with the earlier firmware can therefore take an update. This
+update was not tested on hardware.

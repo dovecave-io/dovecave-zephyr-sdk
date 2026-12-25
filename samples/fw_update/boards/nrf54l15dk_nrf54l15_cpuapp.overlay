@@ -1,0 +1,7 @@
+/*
+ * The watchdog that guards the first boot of a new image (CONFIG_DOVECAVE_FW_TRIAL_WATCHDOG).
+ * The board has the alias watchdog0 for it.
+ */
+&wdt31 {
+	status = "okay";
+};

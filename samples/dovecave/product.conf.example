@@ -1,0 +1,5 @@
+# Copy this file to product.conf and enter the values of your product in Dovecave.
+# Identifiers: 32 hex digits without hyphens. Author key: 130 hex digits, the public key.
+CONFIG_DOVECAVE_FW_VENDOR_ID=""
+CONFIG_DOVECAVE_FW_CLASS_ID=""
+CONFIG_DOVECAVE_FW_AUTHOR_KEY=""

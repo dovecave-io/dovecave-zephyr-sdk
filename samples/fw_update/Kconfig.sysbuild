@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config SAMPLE_PRODUCTION
+	bool "Field variant: no console, debug port locked in both images"
+	help
+	  Applies production.conf to the device image and
+	  sysbuild/mcuboot_production.conf to MCUboot. Both images must lock the
+	  debug port: MCUboot runs first after every reset, and an image that
+	  does not lock the port opens it. Not tested on hardware.
+
+	  The lock stays until the chip is erased.
+
+config SAMPLE_DIAGNOSTICS
+	bool "Crash reports (nRF54L15)"
+	help
+	  Applies diagnostics.conf to the device image and reserves the last
+	  4 KB of the RAM in the device image and in MCUboot. Not tested on
+	  hardware.
+
+source "share/sysbuild/Kconfig"
