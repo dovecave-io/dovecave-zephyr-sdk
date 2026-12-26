@@ -1,7 +1,7 @@
 # Porting to a board
 
 The requirements of the Courier library apply first:
-[Porting](../../courier-zephyr/docs/porting.md). The SDK adds:
+[Porting](https://github.com/courier-protocol/courier-zephyr/blob/main/docs/porting.md). The SDK adds:
 
 | Part | Requirement |
 |------|-------------|

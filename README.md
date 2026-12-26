@@ -1,10 +1,25 @@
-# Dovecave SDK for Zephyr
+<p align="center">
+  <img src=".github/assets/banner.png" alt="Dovecave SDK for Zephyr" width="100%">
+</p>
 
-Dovecave is a server for devices that have Bluetooth and no internet connection.
-This SDK connects a device with the operating system Zephyr to it. The
-application measures, and the SDK does the rest: it introduces the device, sends
-the values, applies the configuration, executes commands, installs signed
-firmware updates and reports crashes.
+<p align="center">
+  <a href="docs/getting-started.md">Getting started</a>
+  · <a href="docs/firmware-update.md">Firmware update</a>
+  · <a href="docs/diagnostics.md">Diagnostics</a>
+  · <a href="samples">Samples</a>
+  · <a href="https://github.com/courier-protocol/courier-zephyr">Courier library</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-Apache--2.0-4F35C8" alt="License: Apache-2.0">
+  <img src="https://img.shields.io/badge/status-alpha-b83219" alt="Status: alpha">
+  <img src="https://img.shields.io/badge/Zephyr-module-26221D" alt="Zephyr module">
+</p>
+
+The Dovecave SDK connects a Zephyr device to Dovecave through Bluetooth. Your
+application supplies the measured values. The SDK sends the values, applies the
+configuration, executes commands, installs signed firmware updates and reports
+crashes.
 
 ```c
 #include <dovecave/dovecave.h>
@@ -24,119 +39,87 @@ int main(void)
 }
 ```
 
-The messages travel with Courier: any nearby gateway carries them, and no gateway
-can read them. The [Courier library for Zephyr](../courier-zephyr/README.md) does
-this part. It is a repository of its own and knows nothing about Dovecave.
+> [!WARNING]
+> This SDK is alpha software. No independent expert examined its cryptography.
+> Do not use it in a product.
 
-| Part | Option | Needs Dovecave |
-|------|--------|----------------|
-| Client: measurements, configuration, commands | `CONFIG_DOVECAVE` | yes |
-| [Firmware update](docs/firmware-update.md) with MCUboot and a trial boot | `CONFIG_DOVECAVE_FW_UPDATE` | no, any Courier server |
-| [Diagnostics](docs/diagnostics.md): crash reports, stack trace, log lines | `CONFIG_DOVECAVE_DIAGNOSTICS` | no, any Courier server |
+## Features
 
-## State
+| Function | Option | Necessary server |
+|----------|--------|------------------|
+| Measurements, configuration and commands | `CONFIG_DOVECAVE` | Dovecave |
+| [Firmware update](docs/firmware-update.md) with MCUboot and a trial start | `CONFIG_DOVECAVE_FW_UPDATE` | Any Courier server |
+| [Diagnostics](docs/diagnostics.md) with crash reports, stack trace and log lines | `CONFIG_DOVECAVE_DIAGNOSTICS` | Any Courier server |
 
-**Experimental.** The protocol and this implementation have no cryptographic
-review. Do not use them in a product.
+The [Courier library](https://github.com/courier-protocol/courier-zephyr) transports the messages. Any Courier
+gateway near the device can carry them. The gateway cannot read them.
 
-On 2026-12-25 the code of this SDK worked over real Bluetooth on one board, a
-Thingy:53 (nRF5340) with the nRF Connect SDK 3.3.0, through a Raspberry Pi 3B, to
-a public server. After that the code was divided into the Courier library and
-this SDK. The divided code ran in simulation only. Nothing ran on an nRF54L15.
-All limits are in [Security and limits](docs/security.md).
+## Quick start
 
-## Requirements
+You do not need hardware for this procedure. You need Docker, Git and
+[west](https://docs.zephyrproject.org/latest/develop/west/install.html).
 
-- Docker, Git,
-  [west](https://docs.zephyrproject.org/latest/develop/west/install.html)
-- The repositories `courier` (protocol core in Rust) and `courier-zephyr`
-  (Courier library) beside this one
+1. Make a workspace and get the code.
 
-If they are in another place, set `COURIER_CORE_DIR` and `COURIER_ZEPHYR_DIR` to
-their paths.
+   ```
+   mkdir courier-ws && cd courier-ws
+   git clone https://github.com/dovecave-io/dovecave-zephyr-sdk
+   west init -l dovecave-zephyr-sdk
+   west update --narrow -o=--depth=1
+   ```
 
-## Quick start without hardware
+2. Start the sample `diagnostics`.
 
-Create a directory for the workspace, for example `courier-ws`, and put your
-copies of the three repositories into it:
+   ```
+   dovecave-zephyr-sdk/scripts/demo.sh diagnostics
+   ```
 
-```
-courier-ws/
-  courier/                protocol core in Rust, server, gateway
-  courier-zephyr/         Courier library for Zephyr
-  dovecave-zephyr-sdk/    this repository
-```
+3. Type `!crash assert`. The device stops, starts again and sends its crash
+   report.
 
-Load Zephyr, once:
+Press Ctrl-C to stop the demo. The container `dovecave-sdk` continues to run for
+a maximum of 24 hours. To remove it, use
+`dovecave-zephyr-sdk/scripts/container.sh --remove`.
 
-```
-cd courier-ws
-west init -l dovecave-zephyr-sdk
-west update --narrow -o=--depth=1
-```
-
-Run the sample `diagnostics`:
-
-```
-dovecave-zephyr-sdk/scripts/demo.sh diagnostics
-```
-
-The workspace must be in a directory that Docker shares with containers, on
-macOS usually the home directory. The script starts a container and builds the
-sample for `native_sim`, the simulation of Zephyr. Then it starts a Courier
-server and a gateway and connects them with virtual Bluetooth controllers. At
-last it gives the device its keys and its server. The first run loads the
-toolchains and takes some minutes.
-
-Type `!crash assert`. The device crashes, starts again and sends its report.
-Ctrl-C ends the demo, but not the container. Its name is `dovecave-sdk`, and it
-runs for at most 24 hours. The guides use it with `docker exec`.
-`scripts/container.sh` starts it again. `scripts/container.sh --remove` removes
-it, and the loaded toolchains stay in a Docker volume.
-
-If you have a west workspace with the same Zephyr revision, skip `west` and pass
-its path: `dovecave-zephyr-sdk/scripts/demo.sh diagnostics <workspace>`.
+> [!NOTE]
+> Docker must have access to the workspace directory. On macOS, use a directory
+> in your home directory.
 
 ## Samples
 
-| Sample | Shows |
-|--------|-------|
-| [dovecave](samples/dovecave) | Complete device for Dovecave. Start here for a product. |
-| [diagnostics](samples/diagnostics) | Report with addresses and log lines after a crash |
-| [fw_update](samples/fw_update) | Signed firmware update with trial boot and return to the old image |
+| Sample | Function |
+|--------|----------|
+| [dovecave](samples/dovecave) | Complete device for Dovecave. Use this sample to start a product |
+| [diagnostics](samples/diagnostics) | Sends a report with addresses and log lines after a crash |
+| [fw_update](samples/fw_update) | Installs a signed update and returns to the old image after a failure |
+
+## Supported boards
 
 | Board | State |
 |-------|-------|
-| `native_sim/native/64` | All samples, built and tested end to end |
-| `nrf54l15dk/nrf54l15/cpuapp` | `diagnostics` and `fw_update`, built. Not run on hardware |
-| Thingy:53 (`thingy53/nrf5340/cpuapp`) | `dovecave`, built with nRF Connect SDK 3.3.0. The code before the division ran on this board. |
+| `native_sim/native/64` | Tests of all samples pass from end to end |
+| `thingy53/nrf5340/cpuapp` | `dovecave` operates on hardware with nRF Connect SDK 3.3.0. On 2026-12-26 the device installed two signed updates through Bluetooth |
+| `nrf54l15dk/nrf54l15/cpuapp` | The builds of `diagnostics` and `fw_update` pass. No test on hardware |
 
 ## Documentation
 
-1. [Getting started](docs/getting-started.md): the SDK in your own application
-2. [Firmware update](docs/firmware-update.md): what the maker of a product
-   decides
-3. [Security and limits](docs/security.md)
+| Document | Content |
+|----------|---------|
+| [Getting started](docs/getting-started.md) | Add the SDK to your application |
+| [Firmware update](docs/firmware-update.md) | Decisions for the manufacturer of a product |
+| [Diagnostics](docs/diagnostics.md) | Crash reports for device and server developers |
+| [Messages](docs/messages.md) | All messages between a device and Dovecave |
+| [Porting](docs/porting.md) | Requirements for boards |
+| [Testing](docs/testing.md) | Tests of this repository |
+| [Security and limits](docs/security.md) | Known limits and open points |
 
-References:
+## Contribute
 
-- [Messages](docs/messages.md): each message between a device and Dovecave, for
-  another language or an application without this SDK
-- [Diagnostics](docs/diagnostics.md): crash reports. The quick start and section
-  1 are for the developer of a device, sections 2 to 5 for the developer of a
-  server.
-- [Porting](docs/porting.md): requirements for boards
-- [Testing](docs/testing.md): the tests of this repository
+Read the [contribution guide](https://github.com/dovecave-io/.github/blob/main/CONTRIBUTING.md) before you
+open a pull request. To report a vulnerability, follow the
+[security policy](https://github.com/dovecave-io/.github/blob/main/SECURITY.md). Do not open a public issue
+for a vulnerability.
 
-## Repository
+## License
 
-```
-include/dovecave/   dovecave.h (start here), value.h, update.h, diagnostics.h
-src/                client, messages, storage, update, diagnostics, shell
-samples/            three samples
-tests/              tests of the module
-scripts/            demo, provisioning, keys, builds, tests, ci.sh
-west.yml            pinned revisions of Zephyr, Courier and the library
-```
-
-License: [Apache-2.0](LICENSE).
+This repository has the license [Apache-2.0](LICENSE).

@@ -29,7 +29,7 @@ Without west, pass both modules to the build:
 `-DZEPHYR_EXTRA_MODULES="<path>/courier-zephyr;<path>/dovecave-zephyr-sdk"`.
 
 The build of the protocol core needs Rust and `libclang`. The
-[guide of the library](../../courier-zephyr/docs/getting-started.md) describes
+[guide of the library](https://github.com/courier-protocol/courier-zephyr/blob/main/docs/getting-started.md) describes
 the toolchain and the errors of a first build.
 
 ## Configure

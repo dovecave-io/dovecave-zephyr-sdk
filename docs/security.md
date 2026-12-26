@@ -3,9 +3,9 @@
 State: 2026-12-25. Read this page before you connect a device that matters.
 
 The protocol protects a message on its way from the device to the server. The
-page [Security](../../courier/docs/security.md) of the courier repository
+page [Security](https://github.com/courier-protocol/courier/blob/main/docs/security.md) of the courier repository
 describes this part, and
-[Security and limits](../../courier-zephyr/docs/security.md) of the library the
+[Security and limits](https://github.com/courier-protocol/courier-zephyr/blob/main/docs/security.md) of the library the
 keys in the device. This page is about the image of the device and the data that
 it sends.
 

@@ -3,14 +3,14 @@
 A device in the field gets new firmware through the same gateways as its
 messages. This page describes what the maker of a device must decide and
 configure for it. Why the update has two signatures and what happens on the way
-is in [Firmware update](../../courier/docs/firmware-update.md) of the courier
+is in [Firmware update](https://github.com/courier-protocol/courier/blob/main/docs/firmware-update.md) of the courier
 repository.
 
 `CONFIG_DOVECAVE_FW_UPDATE=y` adds the function. It needs the bootloader MCUboot
 with two places for an image, the *slots*. The sample
 [fw_update](../samples/fw_update) is a complete application with both. The steps
 for a first update with it are in
-[Do your first update](../../courier/docs/firmware-update.md#do-your-first-update).
+[Do your first update](https://github.com/courier-protocol/courier/blob/main/docs/firmware-update.md#do-your-first-update).
 
 ## What the application does
 

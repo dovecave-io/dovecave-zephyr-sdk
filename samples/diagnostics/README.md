@@ -51,7 +51,7 @@ nRF54L15 DK (built, not run on hardware):
 west build -b nrf54l15dk/nrf54l15/cpuapp dovecave-zephyr-sdk/samples/diagnostics
 ```
 
-Then provision the device: [provisioning](../../../courier-zephyr/docs/provisioning.md). In
+Then provision the device: [provisioning](https://github.com/courier-protocol/courier-zephyr/blob/main/docs/provisioning.md). In
 short, with the values of your server:
 
 ```
