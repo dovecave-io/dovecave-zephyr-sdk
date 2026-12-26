@@ -25,11 +25,11 @@ manifest:
     # Courier library for Zephyr. Its own manifest is not imported: the revisions are here.
     - name: courier-zephyr
       url: https://github.com/courier-protocol/courier-zephyr
-      revision: caff541c3e03ff4ff4507fa5041abcf8f8c4f790
+      revision: fdee5b0818e5bcef36dc3ecd3f13893c8d9791d2
       path: courier-zephyr
 
     # Protocol core in Rust. The Courier library looks for it beside its repository.
     - name: courier
       url: https://github.com/courier-protocol/courier
-      revision: 6f27e4de65fb179d691811646fa46a5bad162e3f
+      revision: 22ebea814cfd2aba487cd80642f206fa8e830807
       path: courier
