@@ -92,9 +92,8 @@ the emulator QEMU.
 
 One device ran over real Bluetooth: a Thingy:53 (nRF5340) with the nRF Connect
 SDK 3.3.0 and MCUboot. Messages, commands, a signed update, the return to the
-old image, crash reports with a complete trace and log lines worked. The code was
-then in one repository with the Courier library. The divided code did not run on
-hardware.
+old image, crash reports with a complete trace and log lines worked. Firmware from
+the SDK and the Courier library as two repositories operated on the same board.
 
 One result of this test concerns the search for errors. A write to address 0
 causes no fault on the nRF5340, so the program continues and no report comes.
@@ -116,6 +115,6 @@ These points were not tested:
 
 ## Report a vulnerability
 
-Do not write the details into a public issue. The project has not published an
-address for private reports yet. Ask the maintainers for one first, and do not
-mention the problem itself in this question.
+Do not write the details into a public issue. Follow the
+[security policy](https://github.com/dovecave-io/.github/blob/main/SECURITY.md). It explains
+how to send a private report.
