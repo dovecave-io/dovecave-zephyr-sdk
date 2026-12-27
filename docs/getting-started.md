@@ -11,10 +11,13 @@ In the west manifest of your application:
 manifest:
   projects:
     - name: dovecave-zephyr-sdk
-      url: <address of the repository>
-      revision: <commit>
+      url: https://github.com/dovecave-io/dovecave-zephyr-sdk
+      revision: v0.1.0
       import: true
 ```
+
+The page of each [release](https://github.com/dovecave-io/dovecave-zephyr-sdk/releases)
+gives the same entry with the commit hash.
 
 The import loads the Courier library, the protocol core and the Zephyr revision
 of the tests. With a Zephyr of your own, for example from the nRF Connect SDK,

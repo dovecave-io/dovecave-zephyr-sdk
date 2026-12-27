@@ -112,6 +112,7 @@ a maximum of 24 hours. To remove it, use
 | [Porting](docs/porting.md) | Requirements for boards |
 | [Testing](docs/testing.md) | Tests of this repository |
 | [Security and limits](docs/security.md) | Known limits and open points |
+| [Changelog](CHANGELOG.md), [Release](RELEASING.md) | Changes of each version, procedure of a release |
 
 ## Contribute
 

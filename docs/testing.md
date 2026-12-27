@@ -4,13 +4,25 @@
 scripts/ci.sh [west workspace]
 ```
 
-The script starts a container, runs all steps and removes the container. Single
+The script starts a container, runs all steps and removes the container. The
+workflow `ci` runs the same steps on GitHub, each one in its own job:
+
+| Step | Content |
+|------|---------|
+| `refs` | The references in `west.yml` are released versions |
+| `twister` | Tests with a `testcase.yaml` on `native_sim`, builds of all samples for `native_sim`, and `diagnostics` for the nRF54L15 DK |
+| `module` | The tests that Twister does not contain |
+| `samples` | The samples against the gateway and the server, with MCUboot |
+| `boards` | nRF54L15 images with MCUboot |
+
+`scripts/ci.sh --steps "refs twister"` runs only these steps. Single
 steps, in a running container of `container.sh`:
 
 ```
 docker exec dovecave-sdk /courier-ws/dovecave-zephyr-sdk/scripts/test-module.sh [test...]
 docker exec dovecave-sdk /courier-ws/dovecave-zephyr-sdk/scripts/test-samples.sh [scenario...]
 docker exec dovecave-sdk /courier-ws/dovecave-zephyr-sdk/scripts/build-boards.sh
+docker exec dovecave-sdk /courier-ws/dovecave-zephyr-sdk/scripts/test-twister.sh
 ```
 
 `JOBS` sets the number of parallel tests, default 2. The logs are in

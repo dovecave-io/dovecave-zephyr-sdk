@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+The version is in the file `VERSION`. Below 1.0 each version can change the
+interfaces.
+
+## 0.1.0
+
+First release. Alpha software. Tested with Zephyr df244464c2b6 on `native_sim`. The
+images for the nRF54L15 DK build, but had no test on hardware. The image for the
+Thingy:53 needs the nRF Connect SDK, and the workflow does not build it.
 
 First version. The code comes from the repository `courier-zephyr-sdk`, which is
 now divided: messages are in the Courier library (`courier-zephyr`), and the
@@ -13,6 +20,7 @@ Added:
 - `dovecave/update.h`: firmware update with MCUboot. The self-test was a member of
   `struct courier_client_config`.
 - `dovecave/diagnostics.h`: crash reports, was `courier/diagnostics.h`
+- `scripts/check-refs.sh` shows an outdated reference to the library or to the core
 - Tests `client` and the scenario `dovecave`
 
 Changed for an application of `courier-zephyr-sdk`:
