@@ -18,6 +18,8 @@ step() { # name command...
     }
 }
 cd "$COURIER_CORE_DIR"
+# The image of Zephyr sets this variable to the 32-bit libraries. The programs are 64-bit ones.
+unset PKG_CONFIG_PATH
 step host cargo build --locked -p courier-demo --target-dir "$HOST"
 if [ "$1" = fw_update ]; then
     step suit cargo build --locked -p courier-suit --features author --target-dir "$HOST"
