@@ -36,6 +36,9 @@ static __noinline void null_access(void)
 	LOG_ERR("the memory at address 0 can be written");
 }
 
+/* The compiler finds the defect, and the build with -Werror would stop. */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winfinite-recursion"
 static __noinline int parse_nested(int depth)
 {
 	volatile uint8_t line[128];
@@ -44,6 +47,7 @@ static __noinline int parse_nested(int depth)
 	/* No end: a defect of a parser for nested input. */
 	return parse_nested(depth + 1) + line[0];
 }
+#pragma GCC diagnostic pop
 
 static __noinline void check_range(int percent)
 {

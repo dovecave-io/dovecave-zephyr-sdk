@@ -23,6 +23,12 @@ Added:
 - `scripts/check-refs.sh` shows an outdated reference to the library or to the core
 - Tests `client` and the scenario `dovecave`
 
+Corrected:
+
+- The log recorder keeps the rest of a line after a byte above 0x7f. The defect was
+  only in the simulation on x86-64.
+- `scripts/demo.sh` works on Linux with x86-64.
+
 Changed for an application of `courier-zephyr-sdk`:
 
 | Before | Now |

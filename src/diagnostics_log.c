@@ -120,13 +120,14 @@ static int on_char(int c, void *ctx)
 
 	if (c == '\n' || c == '\r') {
 		l->ends++;
-		return c;
+		return 0;
 	}
 	for (; l->ends > 0; l->ends--) {
 		add(l, '?');
 	}
 	add(l, diag_printable((char)c));
-	return c;
+	/* Not c: on x86 a byte above 0x7f is negative, and a negative result ends the output. */
+	return 0;
 }
 
 static void process(const struct log_backend *const backend, union log_msg_generic *msg)
