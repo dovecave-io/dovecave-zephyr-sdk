@@ -12,7 +12,7 @@ manifest:
   projects:
     - name: dovecave-zephyr-sdk
       url: https://github.com/dovecave-io/dovecave-zephyr-sdk
-      revision: v0.1.0
+      revision: v0.2.0
       import: true
 ```
 

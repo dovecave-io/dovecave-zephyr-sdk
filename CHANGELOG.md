@@ -3,15 +3,23 @@
 The version is in the file `VERSION`. Below 1.0 each version can change the
 interfaces.
 
-## Unreleased
+## 0.2.0
+
+Alpha software. Tested with Zephyr df244464c2b6 on `native_sim`. The images for the
+nRF54L15 DK build, but had no test on hardware. The image for the Thingy:53 needs the nRF
+Connect SDK, and the workflow does not build it.
+
+This version needs the Courier library and the core of version 0.2.0. `west.yml` names
+both. An application of 0.1.0 builds without a change.
 
 Changed:
 
-- After a restore of the server from a backup a device returns after about 4 hours
-  without the server, not 24 (`CONFIG_COURIER_RECOVERY_AFTER_401_HOURS`). With a
-  reporting interval above 2 hours the time is two intervals, at most 24 hours. Set 24
-  for a device that a person carries: during the new handshake it shows a
-  constant identifier.
+- After the server lost its contexts, for example after a restore from a backup, a device
+  returns earlier. In 0.1.0 it waited 24 hours without the server before it made a new
+  context. Now the time is two reporting intervals, at least 4 hours and at most
+  24 hours. The lower limit is `CONFIG_COURIER_RECOVERY_AFTER_401_HOURS`.
+- Set `CONFIG_COURIER_RECOVERY_AFTER_401_HOURS=24` for a device that a person carries: during
+  the new handshake it shows a constant identifier.
 - `scripts/provision.py` gives the device both keys of the server, if the server has
   a reserve key. Both keys have equal rights at the device. The file contains public
   credentials only.
