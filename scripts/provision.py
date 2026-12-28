@@ -11,7 +11,8 @@ file"). <port> is the USB port of the Thingy:53, on macOS /dev/cu.usbmodem*.
 2. The device stores the enrolment identifier and the class identifier.
 3. The tool prints the public credential of the device. It is the text for the field "Device
    credential" of the dashboard.
-4. The device stores the name and the public credential of the server.
+4. The device stores the name and the public credential of the server. If the server has a reserve
+   key, the device also stores the public credential of this key.
 
 Every step can run again. Needs pyserial.
 """
@@ -67,25 +68,26 @@ def values(path):
         p = json.load(f)
     if p.get("format") != "dovecave-provisioning-1":
         sys.exit(f"{path}: the format is not dovecave-provisioning-1")
-    name, creds = p["server_name"], p["cred_r"]
+    # Public credentials. A private key of the server is never in this file.
+    name, creds = p.get("server_name") or "", p["cred_r"]
     ids = p["enrolment_id"].lower(), p["suit_class_id"].lower()
     if not all(ID.fullmatch(i) for i in ids):
         sys.exit(f"{path}: an identifier does not have 32 hexadecimal digits")
     if not NAME.fullmatch(name) or any(c in name for c in "\"'\\"):
         sys.exit(f"{path}: invalid server name")
     try:
-        cred = bytes.fromhex(creds[0])
+        creds = [bytes.fromhex(c) for c in creds]
         home = bytes.fromhex(p["home_record"])
-    except (ValueError, IndexError):
+    except (ValueError, TypeError):
         sys.exit(f"{path}: no public credential of the server")
-    if not 0 < len(cred) <= 190:
+    if not 1 <= len(creds) <= 2 or len(set(creds)) != len(creds):
+        sys.exit(f"{path}: the server must have one or two different public credentials")
+    if not all(0 < len(c) <= 190 for c in creds):
         sys.exit(f"{path}: the credential of the server must have 1 to 190 bytes")
     # The home record holds the same values. The shell takes them one by one.
-    if name.encode() not in home or cred not in home:
+    if name.encode() not in home or any(c not in home for c in creds):
         sys.exit(f"{path}: the home record has other values than server_name and cred_r")
-    if len(creds) > 1:
-        print("Note: the server has two keys at the moment. The device gets the first one.")
-    return p.get("product", ""), name, cred.hex(), ids
+    return p.get("product", ""), name, " ".join(c.hex() for c in creds), ids
 
 
 def main():
@@ -125,7 +127,10 @@ def main():
               "the device and start again.")
         return
     m = shell.command(f"courier bind {server} {cred_r}", r"(binding \d+ to )", r"bind: -?\d+",
-                      r"cred_r is no hex")
+                      r"cred_r is no hex", r"wrong parameter count")
+    if m.group(0) == "wrong parameter count":
+        sys.exit("the firmware of the device does not know the reserve key of the server. Build it "
+                 "again with this version of the SDK")
     if not m.lastindex:
         sys.exit(f"the device did not accept the server: {m.group(0)}")
     print(f"The device has the server {server}. It connects as soon as a gateway is near it.")

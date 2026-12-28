@@ -12,6 +12,11 @@ Changed:
   reporting interval above 2 hours the time is two intervals, at most 24 hours. Set 24
   for a device that a person carries: during the new handshake it shows a
   constant identifier.
+- `scripts/provision.py` gives the device both keys of the server, if the server has
+  a reserve key. Both keys have equal rights at the device. The file contains public
+  credentials only.
+- The Courier library sets a command buffer of 1024 bytes for the shell, before 512. The
+  shell has two of them, so an image with the shell needs 1024 bytes more RAM.
 
 ## 0.1.0
 

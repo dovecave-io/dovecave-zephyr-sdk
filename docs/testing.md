@@ -9,7 +9,7 @@ workflow `ci` runs the same steps on GitHub, each one in its own job:
 
 | Step | Content |
 |------|---------|
-| `refs` | The references in `west.yml`: a release needs released versions. On `main` and in a pull request a commit from the `main` of the other repository is permitted too |
+| `refs` | The references in `west.yml`: a release needs released versions. On `main` and in a pull request a commit from the `main` of the other repository is permitted too. Also `scripts/provision.py` with a simulated shell |
 | `twister` | Tests with a `testcase.yaml` on `native_sim`, builds of all samples for `native_sim`, and `diagnostics` for the nRF54L15 DK |
 | `module` | The tests that Twister does not contain |
 | `samples` | The samples against the gateway and the server, with MCUboot |

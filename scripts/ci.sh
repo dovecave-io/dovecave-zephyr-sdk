@@ -4,7 +4,8 @@
 #
 #   scripts/ci.sh [--steps "step..."] [west workspace]
 #
-#   refs      the references to other repositories: released versions, on main also commits of main
+#   refs      the references to other repositories: released versions, on main also commits of main.
+#             Also the test of provision.py, which needs no container
 #   twister   tests with a testcase.yaml, and builds of the samples for native_sim and nRF54L15
 #   module    the tests that Twister does not contain
 #   samples   the samples against the gateway and the server, with MCUboot
@@ -35,7 +36,7 @@ for step in $steps; do
     echo "--- $step"
     if [ "$step" != refs ]; then "$D/container.sh" "$@" || exit 1; fi
     case $step in
-    refs) "$D/test-refs.sh" && "$D/check-refs.sh" --auto ;;
+    refs) "$D/test-refs.sh" && python3 "$D/test-provision.py" && "$D/check-refs.sh" --auto ;;
     twister) run test-twister.sh ;;
     module) run test-module.sh "contract diagnostics_reset diagnostics_trace" ;;
     samples) run test-samples.sh ;;
