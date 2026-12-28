@@ -4,6 +4,7 @@
 menuconfig DOVECAVE
 	bool "Dovecave client (experimental, no cryptographic review)"
 	depends on COURIER_CLIENT
+	select COURIER_RECOVERY_EARLY
 	select FLASH
 	select FLASH_MAP
 	select FLASH_PAGE_LAYOUT

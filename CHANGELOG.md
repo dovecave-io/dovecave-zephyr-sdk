@@ -3,6 +3,15 @@
 The version is in the file `VERSION`. Below 1.0 each version can change the
 interfaces.
 
+## Unreleased
+
+Changed:
+
+- After a restore of the server from a backup a device returns after about 4 hours
+  without the server, not 24 (`CONFIG_COURIER_RECOVERY_AFTER_401_HOURS`). Set 24
+  for a device that a person carries: during the new handshake it shows a
+  constant identifier.
+
 ## 0.1.0
 
 First release. Alpha software. Tested with Zephyr df244464c2b6 on `native_sim`. The
