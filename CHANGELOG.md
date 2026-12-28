@@ -8,7 +8,8 @@ interfaces.
 Changed:
 
 - After a restore of the server from a backup a device returns after about 4 hours
-  without the server, not 24 (`CONFIG_COURIER_RECOVERY_AFTER_401_HOURS`). Set 24
+  without the server, not 24 (`CONFIG_COURIER_RECOVERY_AFTER_401_HOURS`). With a
+  reporting interval above 2 hours the time is two intervals, at most 24 hours. Set 24
   for a device that a person carries: during the new handshake it shows a
   constant identifier.
 

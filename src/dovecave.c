@@ -640,9 +640,27 @@ static bool self_test(void *user_data)
 }
 #endif
 
+/*
+ * A device that reports less often than T_401 has no response in this time also in normal operation,
+ * and a forged error could then start a handshake. So T_401 is two intervals, at least the value of
+ * the configuration and at most 24 h.
+ */
+static void set_recovery(uint32_t interval_s)
+{
+	uint32_t hours = DIV_ROUND_UP(2U * interval_s, 3600U);
+	int r;
+
+	hours = CLAMP(hours, CONFIG_COURIER_RECOVERY_AFTER_401_HOURS, 24U);
+	r = courier_recovery_after_401_set((uint8_t)hours);
+	if (r != 0) {
+		LOG_ERR("courier_recovery_after_401_set: %d", r);
+	}
+}
+
 static void thread_fn(void *p1, void *p2, void *p3)
 {
 	int64_t measure_at = 0;
+	uint32_t recovery_for_s = 0;
 	int r = device_image_digest(image_digest);
 
 	ARG_UNUSED(p1);
@@ -665,6 +683,10 @@ static void thread_fn(void *p1, void *p2, void *p3)
 		k_mutex_lock(&lock, K_FOREVER);
 		interval_s = app.settings.interval_s;
 		k_mutex_unlock(&lock);
+		if (interval_s != recovery_for_s) {
+			recovery_for_s = interval_s;
+			set_recovery(interval_s);
+		}
 		/* A shorter interval of a new configuration counts at once. */
 		measure_at = MIN(measure_at, k_uptime_get() + (int64_t)interval_s * MSEC_PER_SEC);
 		if (k_uptime_get() >= measure_at) {
