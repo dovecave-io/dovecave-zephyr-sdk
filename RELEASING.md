@@ -6,7 +6,9 @@ commit of `main`. The version is in one place, the file `VERSION`.
 The order of the repositories is: `courier`, then `courier-zephyr` and
 `courier-mobile`, then `courier-inspector`, then `dovecave-zephyr-sdk`.
 
-1. Run `scripts/check-refs.sh --strict`. If a reference in `west.yml` is outdated,
+1. Run `scripts/check-refs.sh --strict`. A release accepts only references to released
+   versions. Between two releases `west.yml` can have a commit from the `main` of the
+   other repository. If a reference in `west.yml` is outdated,
    write the commit hash of the new version and its tag behind it. The commit of
    `courier` must be the one that `courier-zephyr` names:
 

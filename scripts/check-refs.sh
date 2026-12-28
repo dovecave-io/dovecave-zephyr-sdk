@@ -1,15 +1,58 @@
 #!/bin/sh
-# Checks the references to the other repositories of the project: west.yml and courier.ref. Each
-# one is the commit hash of a released tag, and the tag is in a comment behind it.
+# Checks the references to the other repositories of the project: west.yml and courier.ref. The
+# same file is in each repository that has references.
 #
-#   scripts/check-refs.sh [--strict]
+#   scripts/check-refs.sh [--strict | --auto]
 #
-# Error: no tag, or the tag is another commit. Warning: a newer version exists. With --strict this
-# is an error too. The same file is in each repository that has references.
+# Without an option the rule of a release applies: each reference is the commit hash of a released
+# tag, and the tag is in a comment behind it.
+# --strict: as above, and a newer version is an error, not a warning.
+# --auto: a full commit hash without a tag is permitted if the commit is in the history of `main`
+#   or of a release tag of that repository. This applies only on `main`, in a pull request, and
+#   outside of GitHub at a commit without a version tag. In every other case, and if the script
+#   cannot find out the case, the rule of a release applies.
+#
+# scripts/test-refs.sh tests this file.
 set -eu
 cd "$(dirname "$0")/.."
+
+# True only if this is certainly not a release.
+development() {
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+        # In a called workflow GITHUB_WORKFLOW is the name of the caller, here `release`.
+        [ "${GITHUB_WORKFLOW:-}" = ci ] && [ "${GITHUB_REF_TYPE:-}" = branch ] || return 1
+        case "${GITHUB_EVENT_NAME:-} ${GITHUB_REF:-}" in
+        "push refs/heads/main" | "pull_request refs/pull/"*) return 0 ;;
+        esac
+        return 1
+    fi
+    tags_here=$(git tag --points-at HEAD 2>/dev/null) || return 1
+    ! echo "$tags_here" | grep -q '^v'
+}
+
 strict=false
-[ "${1:-}" != --strict ] || strict=true
+rule=release
+case "${1:-}" in
+"") ;;
+--strict) strict=true ;;
+--auto) if development; then rule=main; fi ;;
+*) echo "unknown option $1" >&2; exit 2 ;;
+esac
+echo "rule: $rule"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# The history decides, not the existence of the commit: GitHub also gives out commits of forks
+# under the address of the original repository.
+in_history() { # url commit
+    rm -rf "$work/history"
+    git init -q --bare "$work/history"
+    git -C "$work/history" fetch -q --filter=tree:0 "$1" \
+        '+refs/heads/main:refs/heads/main' '+refs/tags/v*:refs/tags/v*' || return 1
+    git -C "$work/history" rev-list --all >"$work/commits" || return 1
+    grep -qxF "$2" "$work/commits"
+}
+
 failed=0
 # Lines "<address> <commit> <tag>".
 refs() {
@@ -28,7 +71,17 @@ while read -r url commit tag; do
     # For an annotated tag the line with ^{} has the commit.
     released=$(echo "$tags" | awk -v t="refs/tags/$tag" '$2 == t || $2 == t "^{}" { c = $1 } END { print c }')
     newest=$(echo "$tags" | sed -n 's|.*refs/tags/\(v[0-9.]*\)$|\1|p' | sort -V | tail -1)
-    if [ -z "$released" ]; then
+    if ! echo "$commit" | grep -qxE '[0-9a-f]{40}'; then
+        echo "FAIL: $name $commit is not a full commit hash" >&2
+        failed=1
+    elif [ "$tag" = - ] && [ $rule = main ]; then
+        if in_history "$url" "$commit"; then
+            echo "OK $name $commit is in the history of main"
+        else
+            echo "FAIL: $name $commit is not in the history of main or of a release" >&2
+            failed=1
+        fi
+    elif [ -z "$released" ]; then
         echo "FAIL: $name $commit has no released tag ($tag)" >&2
         failed=1
     elif [ "$released" != "$commit" ]; then
