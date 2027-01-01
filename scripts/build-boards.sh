@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the samples diagnostics and fw_update for the nRF54L15 DK, and fw_update as the field
 # variant too. It checks that a debug port lock in the device image alone does not build. Prints the
-# sizes of the linker. The sample dovecave has no configuration for this board.
+# sizes of the linker. The sample dovecave has no MCUboot on this board: test-twister.sh builds it.
 #
 #   scripts/build-boards.sh
 set -u
