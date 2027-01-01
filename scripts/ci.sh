@@ -38,7 +38,7 @@ for step in $steps; do
     case $step in
     refs) "$D/test-refs.sh" && python3 "$D/test-provision.py" && "$D/check-refs.sh" --auto ;;
     twister) run test-twister.sh ;;
-    module) run test-module.sh "contract diagnostics_reset diagnostics_trace" ;;
+    module) run test-module.sh "contract api diagnostics_reset diagnostics_trace" ;;
     samples) run test-samples.sh ;;
     boards) run build-boards.sh ;;
     *) echo "unknown step $step" >&2; false ;;

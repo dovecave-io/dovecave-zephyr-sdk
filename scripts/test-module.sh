@@ -1,6 +1,6 @@
 #!/bin/bash
-# Runs the tests of the module: messages of the contract, client, diagnostics, stack walk on a
-# Cortex-M33 in QEMU. docs/testing.md describes them.
+# Runs the tests of the module: messages of the contract, client, functions of the product,
+# diagnostics, stack walk on a Cortex-M33 in QEMU. docs/testing.md describes them.
 #
 #   scripts/test-module.sh [test...]          default: all, two at a time (JOBS)
 #
@@ -26,6 +26,11 @@ contract() {
     python3 "$T/contract/contract_test.py" "$T/contract/vectors.json" "$T/contract/config-json.json"
 }
 client() { native client client; }
+api() {
+    # Python of the build: run.py needs pyelftools.
+    python3 "$T/api/codec_test.py" && native api api &&
+        python3 "$T/api/run.py" "$OUT/t_api"
+}
 diagnostics() { native diagnostics diagnostics; }
 diagnostics_reset() {
     build diagnostics_reset $SIM_BOARD "$T/diagnostics_reset" &&
@@ -52,7 +57,7 @@ one() {
 export ZEPHYR_TOOLCHAIN_VARIANT=host
 export FLASH=-flash_in_ram
 export T OUT SDK_DIR SIM_BOARD
-export -f build native contract client diagnostics diagnostics_reset diagnostics_trace one
+export -f build native contract client api diagnostics diagnostics_reset diagnostics_trace one
 list=("$@")
-[ $# -gt 0 ] || list=(contract client diagnostics diagnostics_reset diagnostics_trace)
+[ $# -gt 0 ] || list=(contract client api diagnostics diagnostics_reset diagnostics_trace)
 printf '%s\n' "${list[@]}" | xargs -P "${JOBS:-2}" -I{} bash -c 'one {}'

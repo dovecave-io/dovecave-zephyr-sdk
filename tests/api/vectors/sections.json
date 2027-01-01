@@ -1,0 +1,126 @@
+{
+  "about": "Faults in the section of example.elf (docs/device-description.md, section 4). Write `bytes_hex` at the byte `at` of the section. One fault is at the end: the section becomes longer. A reader refuses the result.",
+  "invalid": [
+    {
+      "at": 0,
+      "bytes_hex": "58",
+      "error": "record at byte 0: no record of a description",
+      "name": "magic",
+      "why": "no record"
+    },
+    {
+      "at": 3,
+      "bytes_hex": "32",
+      "error": "record at byte 0: another version of the format",
+      "name": "format-2",
+      "why": "another version of the format"
+    },
+    {
+      "at": 4,
+      "bytes_hex": "98",
+      "error": "record at byte 0: the size does not match the kind and the number of fields",
+      "name": "size",
+      "why": "the size does not match the number of fields"
+    },
+    {
+      "at": 4,
+      "bytes_hex": "0000",
+      "error": "record at byte 0: the size does not match the kind and the number of fields",
+      "name": "size-0",
+      "why": "a size below the head"
+    },
+    {
+      "at": 6,
+      "bytes_hex": "03",
+      "error": "record at byte 0: an unknown kind of record",
+      "name": "kind-3",
+      "why": "an unknown kind of record"
+    },
+    {
+      "at": 7,
+      "bytes_hex": "02",
+      "error": "record at byte 0: the size does not match the kind and the number of fields",
+      "name": "fields",
+      "why": "a wrong number of fields"
+    },
+    {
+      "at": 15,
+      "bytes_hex": "01",
+      "error": "record at byte 0: a reserved byte is not zero",
+      "name": "entry-reserved",
+      "why": "a reserved byte is not zero"
+    },
+    {
+      "at": 80,
+      "bytes_hex": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+      "error": "record at byte 0: a text is too long",
+      "name": "title-too-long",
+      "why": "no zero byte at the end of the title"
+    },
+    {
+      "at": 82,
+      "bytes_hex": "00",
+      "error": "record at byte 0: a text has a zero byte inside",
+      "name": "zero-inside",
+      "why": "a zero byte inside of the title"
+    },
+    {
+      "at": 8600,
+      "bytes_hex": "ff",
+      "error": "record at byte 7888: a text is not UTF-8",
+      "name": "not-utf-8",
+      "why": "a byte that is no UTF-8"
+    },
+    {
+      "at": 658,
+      "bytes_hex": "02",
+      "error": "record at byte 0: required: 0 or 1",
+      "name": "required-2",
+      "why": "required is 0 or 1"
+    },
+    {
+      "at": 660,
+      "bytes_hex": "01",
+      "error": "record at byte 0: a reserved byte is not zero",
+      "name": "field-reserved",
+      "why": "a reserved byte is not zero"
+    },
+    {
+      "at": 659,
+      "bytes_hex": "01",
+      "error": "record at byte 0: the properties of the field do not match its type",
+      "name": "integer-with-places",
+      "why": "an integer has no decimal places"
+    },
+    {
+      "at": 728,
+      "bytes_hex": "61",
+      "error": "record at byte 0: the properties of the field do not match its type",
+      "name": "integer-with-choices",
+      "why": "an integer has no choices"
+    },
+    {
+      "at": 9584,
+      "bytes_hex": "44434131100001000100000000000000",
+      "error": "record at byte 9584: the version of the API is there twice",
+      "name": "version-twice",
+      "why": "two records for the version"
+    },
+    {
+      "at": 9576,
+      "bytes_hex": "00",
+      "error": "description: the main version starts at 1",
+      "name": "version-0",
+      "why": "the main version starts at 1"
+    },
+    {
+      "at": 9568,
+      "bytes_hex": "00000000000000000000000000000000",
+      "error": "section: no version of the API",
+      "name": "no-version",
+      "why": "the record of the version is missing"
+    }
+  ],
+  "section": ".dovecave_api",
+  "section_bytes": 9584
+}

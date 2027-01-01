@@ -1,0 +1,413 @@
+{
+  "about": "Contents of calls and messages for the description `example` of documents.json (docs/device-description.md, section 5). `text` is the text of dovecave-describe and no part of the format.",
+  "also_valid_as_json": [
+    {
+      "cbor_hex": "a201f50305",
+      "entry": "PUT /led",
+      "json": " { \"on\" : true , \"brightness\" : 5.0 } ",
+      "same_as": "{\"on\":true,\"brightness\":5}"
+    },
+    {
+      "cbor_hex": "a201f5031864",
+      "entry": "PUT /led",
+      "json": "{\"on\":true,\"brightness\":1e2}",
+      "same_as": "{\"on\":true,\"brightness\":100}"
+    },
+    {
+      "cbor_hex": "a101190834",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":21}",
+      "same_as": "{\"temperature\":21.0}"
+    },
+    {
+      "cbor_hex": "a10100",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":-0.0}",
+      "same_as": "{\"temperature\":0.0}"
+    },
+    {
+      "cbor_hex": "a101190852",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":21.300}",
+      "same_as": "{\"temperature\":21.3}"
+    }
+  ],
+  "invalid_cbor": [
+    {
+      "cbor_hex": "",
+      "entry": "PUT /led",
+      "why": "no content"
+    },
+    {
+      "cbor_hex": "a0",
+      "entry": "PUT /led",
+      "why": "the required field 1 is missing"
+    },
+    {
+      "cbor_hex": "a10101",
+      "entry": "PUT /led",
+      "why": "1 is not true"
+    },
+    {
+      "cbor_hex": "a101f6",
+      "entry": "PUT /led",
+      "why": "null"
+    },
+    {
+      "cbor_hex": "a201f5031865",
+      "entry": "PUT /led",
+      "why": "101 is above the range"
+    },
+    {
+      "cbor_hex": "a201f50320",
+      "entry": "PUT /led",
+      "why": "-1 is below the range"
+    },
+    {
+      "cbor_hex": "a201f5031805",
+      "entry": "PUT /led",
+      "why": "5 in two bytes"
+    },
+    {
+      "cbor_hex": "a201f503f94900",
+      "entry": "PUT /led",
+      "why": "10.0 as a floating point value"
+    },
+    {
+      "cbor_hex": "a201f50203",
+      "entry": "PUT /led",
+      "why": "there is no choice 3"
+    },
+    {
+      "cbor_hex": "a201f50263726564",
+      "entry": "PUT /led",
+      "why": "the name of a choice"
+    },
+    {
+      "cbor_hex": "a201f50400",
+      "entry": "PUT /led",
+      "why": "there is no field 4"
+    },
+    {
+      "cbor_hex": "a2030001f5",
+      "entry": "PUT /led",
+      "why": "keys not in order"
+    },
+    {
+      "cbor_hex": "a201f501f5",
+      "entry": "PUT /led",
+      "why": "key 1 twice"
+    },
+    {
+      "cbor_hex": "bf01f5ff",
+      "entry": "PUT /led",
+      "why": "indefinite length"
+    },
+    {
+      "cbor_hex": "a101f500",
+      "entry": "PUT /led",
+      "why": "a byte after the map"
+    },
+    {
+      "cbor_hex": "a201f5",
+      "entry": "PUT /led",
+      "why": "the second field is missing"
+    },
+    {
+      "cbor_hex": "a1626f6ef5",
+      "entry": "PUT /led",
+      "why": "the name in place of the key"
+    },
+    {
+      "cbor_hex": "8101",
+      "entry": "PUT /led",
+      "why": "an array"
+    },
+    {
+      "cbor_hex": "a20161ff0201",
+      "entry": "POST /display/show",
+      "why": "a text that is not UTF-8"
+    },
+    {
+      "cbor_hex": "a20163610a620201",
+      "entry": "POST /display/show",
+      "why": "a control character"
+    },
+    {
+      "cbor_hex": "a2014161020a",
+      "entry": "POST /display/show",
+      "why": "bytes in place of a text"
+    },
+    {
+      "cbor_hex": "a101fb40354ccccccccccd",
+      "entry": "message /temperature",
+      "why": "a floating point value"
+    },
+    {
+      "cbor_hex": "a1011b0020000000000000",
+      "entry": "message /button",
+      "why": "2^53 is above the range"
+    },
+    {
+      "cbor_hex": "a1013bffffffffffffffff",
+      "entry": "message /button",
+      "why": "-2^64"
+    }
+  ],
+  "invalid_json": [
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":101}",
+      "problem": "out_of_range",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":-1}",
+      "problem": "out_of_range",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":18446744073709551615}",
+      "problem": "out_of_range",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":1e300}",
+      "problem": "out_of_range",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":1.5}",
+      "problem": "invalid_value",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":\"5\"}",
+      "problem": "invalid_value",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "brightness",
+      "json": "{\"on\":true,\"brightness\":null}",
+      "problem": "invalid_value",
+      "text": "Change the field \"brightness\": a whole number from 0 to 100, in %."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "on",
+      "json": "{\"on\":1}",
+      "problem": "invalid_value",
+      "text": "Change the field \"on\": true or false."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "colour",
+      "json": "{\"on\":true,\"colour\":\"yellow\"}",
+      "problem": "out_of_range",
+      "text": "Change the field \"colour\": one of these texts: red, green, blue."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "colour",
+      "json": "{\"on\":true,\"colour\":1}",
+      "problem": "invalid_value",
+      "text": "Change the field \"colour\": one of these texts: red, green, blue."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "on",
+      "json": "{\"on\":true,\"on\":false}",
+      "problem": "invalid_value",
+      "text": "Send the field \"on\" only once."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "on",
+      "json": "{\"brightness\":5}",
+      "problem": "invalid_value",
+      "text": "Add the field \"on\": true or false."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "mode",
+      "json": "{\"on\":true,\"mode\":5}",
+      "problem": "invalid_value",
+      "text": "Use only these fields: on, colour, brightness."
+    },
+    {
+      "entry": "PUT /led",
+      "field": null,
+      "json": "{\"on\":true,\"<b>\":5}",
+      "problem": "invalid_value",
+      "text": "Use only these fields: on, colour, brightness."
+    },
+    {
+      "entry": "PUT /led",
+      "field": "on",
+      "json": "{\"on\":{\"value\":true}}",
+      "problem": "invalid_value",
+      "text": "Change the field \"on\": true or false."
+    },
+    {
+      "entry": "PUT /led",
+      "field": null,
+      "json": "[true]",
+      "problem": "invalid_value",
+      "text": "Send a JSON object, for example {}."
+    },
+    {
+      "entry": "PUT /led",
+      "field": null,
+      "json": "",
+      "problem": "invalid_value",
+      "text": "The content is not valid JSON. Correct line 1, column 1."
+    },
+    {
+      "entry": "PUT /led",
+      "field": null,
+      "json": "{\"on\":true",
+      "problem": "invalid_value",
+      "text": "The content is not valid JSON. Correct line 1, column 10."
+    },
+    {
+      "entry": "PUT /led",
+      "field": null,
+      "json": "{\"on\":true} {}",
+      "problem": "invalid_value",
+      "text": "The content is not valid JSON. Correct line 1, column 13."
+    },
+    {
+      "entry": "POST /restart",
+      "field": "now",
+      "json": "{\"now\":true}",
+      "problem": "invalid_value",
+      "text": "Send an object without fields: {}."
+    },
+    {
+      "entry": "POST /display/show",
+      "field": "text",
+      "json": "{\"text\":\"\",\"seconds\":1}",
+      "problem": "out_of_range",
+      "text": "Change the field \"text\": a text with 1 to 32 bytes, without control characters."
+    },
+    {
+      "entry": "POST /display/show",
+      "field": "text",
+      "json": "{\"text\":\"ääääääääääääääääa\",\"seconds\":1}",
+      "problem": "out_of_range",
+      "text": "Change the field \"text\": a text with 1 to 32 bytes, without control characters."
+    },
+    {
+      "entry": "POST /display/show",
+      "field": "text",
+      "json": "{\"text\":\"a\\nb\",\"seconds\":1}",
+      "problem": "out_of_range",
+      "text": "Change the field \"text\": a text with 1 to 32 bytes, without control characters."
+    },
+    {
+      "entry": "POST /display/show",
+      "field": "text",
+      "json": "{\"text\":\"a\\u0000b\",\"seconds\":1}",
+      "problem": "out_of_range",
+      "text": "Change the field \"text\": a text with 1 to 32 bytes, without control characters."
+    },
+    {
+      "entry": "message /temperature",
+      "field": "temperature",
+      "json": "{\"temperature\":21.345}",
+      "problem": "out_of_range",
+      "text": "Change the field \"temperature\": a number from -40 to 125 with at most 2 decimal places, in °C."
+    },
+    {
+      "entry": "message /temperature",
+      "field": "temperature",
+      "json": "{\"temperature\":125.01}",
+      "problem": "out_of_range",
+      "text": "Change the field \"temperature\": a number from -40 to 125 with at most 2 decimal places, in °C."
+    }
+  ],
+  "valid": [
+    {
+      "cbor_hex": "a101f5",
+      "entry": "PUT /led",
+      "json": "{\"on\":true}"
+    },
+    {
+      "cbor_hex": "a301f402000300",
+      "entry": "PUT /led",
+      "json": "{\"on\":false,\"colour\":\"red\",\"brightness\":0}"
+    },
+    {
+      "cbor_hex": "a301f50202031864",
+      "entry": "PUT /led",
+      "json": "{\"brightness\":100,\"colour\":\"blue\",\"on\":true}"
+    },
+    {
+      "cbor_hex": "a201f50317",
+      "entry": "PUT /led",
+      "json": "{\"on\":true,\"brightness\":23}"
+    },
+    {
+      "cbor_hex": "a201f5031818",
+      "entry": "PUT /led",
+      "json": "{\"on\":true,\"brightness\":24}"
+    },
+    {
+      "cbor_hex": "a301f50201031832",
+      "entry": "GET /led",
+      "json": "{\"on\":true,\"colour\":\"green\",\"brightness\":50}"
+    },
+    {
+      "cbor_hex": "a0",
+      "entry": "POST /restart",
+      "json": "{}"
+    },
+    {
+      "cbor_hex": "a201674772c3bcc39f650220",
+      "entry": "POST /display/show",
+      "json": "{\"text\":\"Grüße\",\"seconds\":-1}"
+    },
+    {
+      "cbor_hex": "a2017820313233343536373839303132333435363738393031323334353637383930313202190e10",
+      "entry": "POST /display/show",
+      "json": "{\"text\":\"12345678901234567890123456789012\",\"seconds\":3600}"
+    },
+    {
+      "cbor_hex": "a101190852",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":21.3}"
+    },
+    {
+      "cbor_hex": "a201390f9f021901c7",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":-40.0,\"humidity\":45.5}"
+    },
+    {
+      "cbor_hex": "a20120021903e8",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":-0.01,\"humidity\":100.0}"
+    },
+    {
+      "cbor_hex": "a2011930d40200",
+      "entry": "message /temperature",
+      "json": "{\"temperature\":125.0,\"humidity\":0.0}"
+    },
+    {
+      "cbor_hex": "a1011b001fffffffffffff",
+      "entry": "message /button",
+      "json": "{\"count\":9007199254740991}"
+    }
+  ]
+}
