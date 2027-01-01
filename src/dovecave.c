@@ -7,6 +7,8 @@
  *   POST dc/cfg     from the server: configuration, by default {"interval_s": 15..86400}
  *   POST dc/cmd     from the server: identify, reboot, report
  *
+ * api.c has the functions and messages of the product.
+ *
  * The thread of the SDK measures and sends. The handlers and the results run in the Courier thread.
  * They change the state under a lock and wake the thread of the SDK. No thread holds the lock while
  * it calls the client: the client waits for the Courier thread.
@@ -91,7 +93,11 @@ static struct {
 
 	/* Dovecave accepted the hello of this start. */
 	bool accepted;
+	/* Dovecave answered 4.03 and did not accept the device since then. */
+	bool not_active;
 	bool hello_due, hello_busy;
+	/* The queue of Courier has or had a hello of this start. */
+	bool hello_sent;
 	int64_t hello_at;
 
 	struct record records[RECORDS_MAX];
@@ -102,6 +108,8 @@ static struct {
 	uint32_t data_last;
 	/* Least time between two messages with measurements. */
 	int64_t gap_ms, data_at;
+	/* Time of the last message with measurements. */
+	int64_t data_sent_at;
 
 	bool config_applied;
 	struct event event;
@@ -128,6 +136,7 @@ static void request_hello_locked(void)
 static void not_active_locked(void)
 {
 	app.accepted = false;
+	app.not_active = true;
 	app.hello_due = true;
 	app.hello_at = k_uptime_get() + NOT_ACTIVE_MS;
 	LOG_WRN("Dovecave does not accept this device. Check the identifiers and the state of the "
@@ -145,6 +154,25 @@ static bool refused(const struct courier_result *result)
 	return result->code == CODE(4, 0) || result->code == CODE(4, 4);
 }
 
+#ifdef CONFIG_DOVECAVE_API
+enum answer client_answer(const struct courier_result *result, int64_t *again)
+{
+	if (courier_result_ok(result)) {
+		return ANSWER_STORED;
+	}
+	if (refused(result)) {
+		return ANSWER_REFUSED;
+	}
+	*again = retry_at(result);
+	if (result->code == CODE(4, 3)) {
+		k_mutex_lock(&lock, K_FOREVER);
+		not_active_locked();
+		k_mutex_unlock(&lock);
+	}
+	return ANSWER_REPEAT;
+}
+#endif
+
 static void on_hello(const struct courier_result *result, void *user_data)
 {
 	struct dc_hello_answer answer;
@@ -155,6 +183,7 @@ static void on_hello(const struct courier_result *result, void *user_data)
 	app.hello_code = result->code;
 	if (courier_result_ok(result)) {
 		app.accepted = true;
+		app.not_active = false;
 		if (dc_decode_hello_answer(result->payload, result->payload_len, &answer) &&
 		    answer.has_interval) {
 			app.gap_ms = (int64_t)answer.interval_s * MSEC_PER_SEC;
@@ -371,6 +400,9 @@ static void send_hello(void)
 	r = send(DC_PATH_HELLO, buf, len, LIFETIME_HELLO_S, on_hello);
 	if (r == 0) {
 		LOG_INF("hello queued, boot %u", h.boot);
+		k_mutex_lock(&lock, K_FOREVER);
+		app.hello_sent = true;
+		k_mutex_unlock(&lock);
 		return;
 	}
 	if (r != -ENOTCONN) {
@@ -472,6 +504,7 @@ static void send_data(void)
 	}
 	app.data_busy = true;
 	app.data_at = now + app.gap_ms;
+	app.data_sent_at = now;
 	k_mutex_unlock(&lock);
 
 	r = send(DC_PATH_TELEMETRY, buf, len, LIFETIME_DATA_S, on_data);
@@ -485,6 +518,42 @@ static void send_data(void)
 	app.data_at = now + RETRY_MS;
 	k_mutex_unlock(&lock);
 }
+
+#ifdef CONFIG_DOVECAVE_API
+int client_introduce(void)
+{
+	int r = 0;
+
+	if (atomic_get(&running) == 0 || courier_client_state() == COURIER_CLIENT_STOPPED) {
+		return -EAGAIN;
+	}
+	if (courier_client_state() == COURIER_CLIENT_UNPROVISIONED) {
+		return -ENOTCONN;
+	}
+	/* The hello is the first message after each start. */
+	k_mutex_lock(&lock, K_FOREVER);
+	r = app.hello_sent ? 0 : -EAGAIN;
+	k_mutex_unlock(&lock);
+	if (r != 0) {
+		send_hello();
+	}
+	k_mutex_lock(&lock, K_FOREVER);
+	r = !app.hello_sent ? -EAGAIN : app.not_active ? -EACCES : 0;
+	k_mutex_unlock(&lock);
+	return r;
+}
+
+/* Measurements that wait go out together, so a later message with them loses nothing. They wait for
+ * at most five of these times: many messages of the product must not stop them.
+ */
+void client_message_queued(void)
+{
+	k_mutex_lock(&lock, K_FOREVER);
+	app.data_at = MIN(MAX(app.data_at, k_uptime_get()) + app.gap_ms,
+			  MAX(app.data_at, app.data_sent_at + 5 * app.gap_ms));
+	k_mutex_unlock(&lock);
+}
+#endif
 
 /* --- Measurements ------------------------------------------------------------------------------ */
 
@@ -679,6 +748,7 @@ static void thread_fn(void *p1, void *p2, void *p3)
 	}
 	for (;;) {
 		uint32_t interval_s;
+		bool __maybe_unused accepted;
 
 		k_mutex_lock(&lock, K_FOREVER);
 		interval_s = app.settings.interval_s;
@@ -696,6 +766,14 @@ static void thread_fn(void *p1, void *p2, void *p3)
 		send_hello();
 		send_event();
 		send_data();
+#ifdef CONFIG_DOVECAVE_API
+		k_mutex_lock(&lock, K_FOREVER);
+		accepted = app.accepted;
+		k_mutex_unlock(&lock);
+		if (accepted) {
+			api_repeat();
+		}
+#endif
 		(void)k_sem_take(&wake, K_SECONDS(1));
 	}
 }

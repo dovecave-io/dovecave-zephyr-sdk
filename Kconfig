@@ -71,6 +71,36 @@ config DOVECAVE_SHELL
 	depends on SHELL
 	default y if SHELL
 
+config DOVECAVE_API
+	bool "Functions and messages of the product with their description"
+	help
+	  The macros of dovecave/api.h: a function or a message, its title, its
+	  fields, their units and ranges. A program then calls the device with
+	  JSON, and Dovecave shows a page of all functions. The description is
+	  only in zephyr.elf and needs no memory of the device. docs/api.md
+	  describes it.
+
+if DOVECAVE_API
+
+config DOVECAVE_API_VERSION
+	int "Main version of the API of this firmware"
+	default 1
+	range 1 65535
+	help
+	  Increase it when you remove or change a function, a message or a
+	  field, so that existing programs would fail. The signing tool refuses
+	  such a release with the old number.
+
+config DOVECAVE_API_MESSAGES_MAX
+	int "Messages of dovecave_send() that can wait"
+	default 4
+	range 1 6
+	help
+	  Each one needs about 500 bytes of RAM. The queue of Courier in the
+	  flash memory has 8 places for all messages of the device.
+
+endif # DOVECAVE_API
+
 endif # DOVECAVE
 
 config DOVECAVE_FW_SEQUENCE

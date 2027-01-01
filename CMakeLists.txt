@@ -16,6 +16,15 @@ if(CONFIG_DOVECAVE)
   zephyr_library_sources_ifdef(CONFIG_DOVECAVE_SHELL src/shell.c)
 endif()
 
+if(CONFIG_DOVECAVE_API)
+  zephyr_library_sources(src/api.c src/api_codec.c)
+  zephyr_linker_sources(SECTIONS src/description.ld)
+  # The compiler cannot check the characters of the names and the addresses. The build fails here.
+  set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/scripts/description.py --check
+            ${CMAKE_BINARY_DIR}/zephyr/${KERNEL_ELF_NAME})
+endif()
+
 zephyr_library_sources_ifdef(CONFIG_DOVECAVE_FW_UPDATE src/update.c)
 
 if(CONFIG_DOVECAVE_DIAGNOSTICS)
