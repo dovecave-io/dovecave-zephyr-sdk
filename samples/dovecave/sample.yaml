@@ -5,13 +5,13 @@ common:
   tags:
     - courier
     - bluetooth
-  # tests/contract checks the messages.
+  # tests/contract checks the messages. scripts/build-boards.sh builds the sample for the nRF54L15
+  # DK, because Twister would use sysbuild and sysbuild.conf is for the Thingy:53.
   build_only: true
 tests:
   sample.dovecave.dovecave:
     platform_allow:
       - native_sim/native/64
-      - nrf54l15dk/nrf54l15/cpuapp
       - thingy53/nrf5340/cpuapp
     integration_platforms:
       - native_sim/native/64

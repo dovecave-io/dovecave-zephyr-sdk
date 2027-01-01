@@ -10,7 +10,7 @@ workflow `ci` runs the same steps on GitHub, each one in its own job:
 | Step | Content |
 |------|---------|
 | `refs` | The references in `west.yml`: a release needs released versions. On `main` and in a pull request a commit from the `main` of the other repository is permitted too. Also `scripts/provision.py` with a simulated shell |
-| `twister` | Tests with a `testcase.yaml` on `native_sim`, builds of all samples for `native_sim`, and `diagnostics` and `dovecave` for the nRF54L15 DK |
+| `twister` | Tests with a `testcase.yaml` on `native_sim`, builds of all samples for `native_sim`, and `diagnostics` for the nRF54L15 DK |
 | `module` | The tests that Twister does not contain |
 | `samples` | The samples against the gateway and the server, with MCUboot |
 | `boards` | nRF54L15 images with MCUboot |
@@ -39,7 +39,7 @@ docker exec dovecave-sdk /courier-ws/dovecave-zephyr-sdk/scripts/test-twister.sh
 | Samples | `dovecave` | Identifiers, message hello, measurements, restart, refused messages, a call of GET and PUT `/led`, the message `/temperature`. The server is `courier-server`, not Dovecave. |
 | Samples | `update`, `trial`, `refusal`, `attack` | `fw_update` with MCUboot: complete update, failed trial, foreign signature, changed image |
 | Samples | `diagnostics` | Crash on command, report and log at the server, request of the log, reset cause watchdog, switch of the user |
-| Boards | `diagnostics`, `fw_update` | nRF54L15 images with MCUboot, field variant, crash reports with MCUboot, sizes |
+| Boards | `diagnostics`, `fw_update`, `dovecave` | nRF54L15 images with MCUboot, field variant, crash reports with MCUboot, sizes |
 
 The simulation is the one of the Courier library
 (`scripts/sim/harness.py` of `courier-zephyr`), with MCUboot added. The radio is
