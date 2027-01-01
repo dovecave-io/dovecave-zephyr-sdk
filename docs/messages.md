@@ -25,6 +25,10 @@ the start. Dovecave refuses other encodings. Ignore keys that you do not know.
 
 Every message is a request with the method POST.
 
+A product can have functions and messages of its own beside these.
+[Functions and messages](api.md) describes them. All other addresses are free for
+them.
+
 ## The first message
 
 The device sends `hello` after each start, before all other messages. It also

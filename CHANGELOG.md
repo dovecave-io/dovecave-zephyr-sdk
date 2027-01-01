@@ -3,6 +3,25 @@
 The version is in the file `VERSION`. Below 1.0 each version can change the
 interfaces.
 
+## Not released
+
+This version needs a Courier library with `CONFIG_COURIER_ADV_INTERVAL_IDLE_US`. An
+application of 0.2.0 builds without a change.
+
+Added:
+
+- `dovecave/api.h` with `CONFIG_DOVECAVE_API`: functions and messages of the product. The
+  macros describe the address, the texts and the fields with their units and ranges. The
+  functions get checked values and no CBOR. The description is in `zephyr.elf` only.
+  [Functions and messages](docs/api.md) describes it.
+- `dovecave_send()` sends a described message and repeats it until the server confirms it.
+- `scripts/description.py` prints the description of a firmware file. The build runs it
+  and fails if a name or an address breaks a rule.
+- Sample `dovecave`: GET and PUT `/led`, the message `/temperature`, and a configuration
+  for the nRF54L15 DK. Its version is now 0.8.0. On the Thingy:53 it advertises every
+  417.5 ms, before every 1285 ms. `identify` blinks white and then shows the light again.
+  `CONFIG_DOVECAVE_IDENTIFY_GREEN` has no effect on the sample any more.
+
 ## 0.2.0
 
 Alpha software. Tested with Zephyr df244464c2b6 on `native_sim`. The images for the

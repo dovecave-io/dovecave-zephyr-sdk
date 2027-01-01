@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="docs/getting-started.md">Getting started</a>
+  · <a href="docs/api.md">Device API</a>
   · <a href="docs/firmware-update.md">Firmware update</a>
   · <a href="docs/diagnostics.md">Diagnostics</a>
   · <a href="samples">Samples</a>
@@ -48,6 +49,7 @@ int main(void)
 | Function | Option | Necessary server |
 |----------|--------|------------------|
 | Measurements, configuration and commands | `CONFIG_DOVECAVE` | Dovecave |
+| [Functions and messages](docs/api.md) of your product, described in the code | `CONFIG_DOVECAVE_API` | Dovecave |
 | [Firmware update](docs/firmware-update.md) with MCUboot and a trial start | `CONFIG_DOVECAVE_FW_UPDATE` | Any Courier server |
 | [Diagnostics](docs/diagnostics.md) with crash reports, stack trace and log lines | `CONFIG_DOVECAVE_DIAGNOSTICS` | Any Courier server |
 
@@ -99,13 +101,14 @@ a maximum of 24 hours. To remove it, use
 |-------|-------|
 | `native_sim/native/64` | Tests of all samples pass from end to end |
 | `thingy53/nrf5340/cpuapp` | `dovecave` operates on hardware with nRF Connect SDK 3.3.0. On 2026-12-26 the device installed two signed updates through Bluetooth |
-| `nrf54l15dk/nrf54l15/cpuapp` | The builds of `diagnostics` and `fw_update` pass. No test on hardware |
+| `nrf54l15dk/nrf54l15/cpuapp` | The builds of all samples pass. No test on hardware |
 
 ## Documentation
 
 | Document | Content |
 |----------|---------|
 | [Getting started](docs/getting-started.md) | Add the SDK to your application |
+| [Functions and messages](docs/api.md) | Describe what a program can do with the device |
 | [Firmware update](docs/firmware-update.md) | Decisions for the manufacturer of a product |
 | [Diagnostics](docs/diagnostics.md) | Crash reports for device and server developers |
 | [Messages](docs/messages.md) | All messages between a device and Dovecave |
