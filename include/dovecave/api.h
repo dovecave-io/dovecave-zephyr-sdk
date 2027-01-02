@@ -58,7 +58,7 @@
  *
  * _name         Name in C. The macro defines "struct <_name>" with the values.
  * _address      Address without a '/' at the start, for example "led" or "door/lock". The parts have
- *               a-z, 0-9, '-' and '_'. The first part is not "dc" and not "diag".
+ *               a-z, 0-9, '-' and '_'. The first part is not "app", "dc" or "diag".
  * _title        Short title for persons, at most 63 bytes.
  * _description  Text for persons, one line, at most 511 bytes.
  * ...           The fields, at most 16. Add a new field at the end: the place is its key.

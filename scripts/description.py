@@ -186,7 +186,8 @@ def check(version, entries):
              all(re.fullmatch("[a-z0-9][a-z0-9_-]*", p) for p in parts),
              f"{where}: an address has 1 to 63 characters. Its parts have a-z, 0-9, - and _, and "
              "start with a letter or a digit. It has no / at the start")
-        need(parts[0] not in ("dc", "diag"), f"{where}: /dc and /diag belong to Dovecave")
+        need(parts[0] not in ("app", "dc", "diag"),
+             f"{where}: /app, /dc and /diag belong to Dovecave")
         need(e["direction"] == FUNCTION or len(parts) <= MESSAGE_PARTS_MAX,
              f"{where}: the address of a message has at most {MESSAGE_PARTS_MAX} parts")
         need(where not in seen, f"{where}: described twice")
