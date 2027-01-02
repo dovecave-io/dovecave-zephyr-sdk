@@ -3,10 +3,17 @@
 The version is in the file `VERSION`. Below 1.0 each version can change the
 interfaces.
 
-## Not released
+## 0.3.0
 
-This version needs a Courier library with `CONFIG_COURIER_ADV_INTERVAL_IDLE_US`. An
-application of 0.2.0 builds without a change.
+Alpha software. Tested with Zephyr df244464c2b6 on `native_sim`. On 2 January 2027 the
+sample `dovecave` ran on one Thingy:53 over real Bluetooth: registration, description,
+GET and PUT `/led`, and the message `/temperature` worked. Not tested on hardware: the
+update to this version over the air, `identify`, the nRF54L15 DK, and the energy that the
+shorter advertising interval needs.
+
+This version needs the Courier library and the core of version 0.3.0. `west.yml` names
+them. An application of 0.2.0 builds without a change. Functions and messages need a
+Dovecave server of version 0.3.0.
 
 Added:
 
