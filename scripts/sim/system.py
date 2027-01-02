@@ -3,7 +3,7 @@
 simulation.
 
   dovecave   identifiers, message hello, measurements, restart with the next boot number, refused
-             command and configuration
+             command and configuration, functions GET and PUT /led, message /temperature
   diagnostics  crash on command, report with log lines after the restart, request of the log,
              watchdog, switch of the user
   update     signed update, trial boot by MCUboot, confirmation, refusal of an older and of the
@@ -52,6 +52,21 @@ async def dovecave(s):
     s.server.send("/post dc/cfg x")
     await s.server.expect("response 4.00", start=count, timeout=2 * SESSION)
     s.ok("the device refuses a command that breaks the contract")
+    # The API of the sample: {1: true, 2: 1} is {"on": true, "colour": "green"}.
+    await s.server.expect("to /temperature: ", timeout=2 * SESSION)
+    await s.device.expect("temperature: the server has the message", timeout=2 * SESSION)
+    s.ok("the server has the message of the API")
+    for line, answer in (("/put led cbor:a201f50201", "response 2.04"),
+                         ("/get led", "response 2.05 cbor:a201f50201"),
+                         ("/put led cbor:a201f50204", "response 4.00"),
+                         ("/get led", "response 2.05 cbor:a201f50201"),
+                         ("/put led cbor:a101f4", "response 2.04"),
+                         ("/get led", "response 2.05 cbor:a201f40201")):
+        count = len(s.server.lines)
+        s.server.send(line)
+        await s.server.expect(answer, start=count, timeout=2 * SESSION)
+    assert s.device.times("light on, colour 1") == 1 and s.device.times("light off, colour 1") == 1
+    s.ok("the functions of the API run once, a colour outside of the list changes nothing")
     await s.power_off()
     count = len(s.server.lines)
     await s.boot()

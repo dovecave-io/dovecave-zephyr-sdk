@@ -1,0 +1,35 @@
+/*
+ * nRF54L15 DK. Both slots have 652 KB, and the 24 KB after them are for the records of the SDK. The
+ * layout fits the board files of Zephyr and those of the nRF Connect SDK 3.3.0, in which the
+ * application core has less memory. The storage partition of the board belongs to Courier alone.
+ *
+ * diagnostics_nrf54l15.dtsi reserves the last 4 KB of the RAM for the crash record.
+ */
+#include "../../common/diagnostics_nrf54l15.dtsi"
+
+/* Guards the first boot of a new image (CONFIG_DOVECAVE_FW_TRIAL_WATCHDOG). */
+&wdt31 {
+	status = "okay";
+};
+
+&slot0_partition {
+	reg = <0x10000 DT_SIZE_K(652)>;
+};
+
+/delete-node/ &slot1_partition;
+
+&cpuapp_rram {
+	partitions {
+		slot1_partition: partition@b3000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xb3000 DT_SIZE_K(652)>;
+		};
+
+		dovecave_partition: partition@156000 {
+			compatible = "zephyr,mapped-partition";
+			label = "dovecave";
+			reg = <0x156000 DT_SIZE_K(24)>;
+		};
+	};
+};

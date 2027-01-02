@@ -68,6 +68,7 @@ delivery: an update does not move the data.
 | `CONFIG_DOVECAVE_THREAD_STACK_SIZE` | 4096 | Stack for `measure` and `self_test` |
 | `CONFIG_DOVECAVE_IDENTIFY_LED` | y with `led0` | The command *identify* blinks the LEDs |
 | `CONFIG_DOVECAVE_SHELL` | y with the shell | Commands `dovecave ...` |
+| `CONFIG_DOVECAVE_API` | n | [Functions and messages](api.md) of your product |
 | `CONFIG_DOVECAVE_FW_SEQUENCE` | 1 | Number of the release |
 | `CONFIG_DOVECAVE_FW_UPDATE` | n | [Firmware update](firmware-update.md) |
 | `CONFIG_DOVECAVE_DIAGNOSTICS` | n | [Crash reports](diagnostics.md) |
@@ -92,8 +93,11 @@ configuration changes it. `dovecave_record()` adds a measurement at any time, fo
 example after a door opened. A channel name has 1 to 12 characters: `a` to `z`,
 then also digits and `_`.
 
-Do not call `courier_client_start()`. The SDK does it. For messages to a path of
-your own, use `courier/client.h` as usual.
+Describe the functions and the messages of your product with `dovecave/api.h`. Then a
+program can call the device, and Dovecave shows a page of what it can do.
+[Functions and messages](api.md) describes it.
+
+Do not call `courier_client_start()`. The SDK does it.
 
 ## Provision a device
 

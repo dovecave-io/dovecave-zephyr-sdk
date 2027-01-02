@@ -2,10 +2,11 @@
 
 Dovecave is a server for Courier devices. This sample is a complete device for
 it: it introduces itself, sends measurements, applies a configuration, obeys
-commands and installs signed updates. The [SDK](../../README.md) does this work.
+commands and installs signed updates. A program can switch its light with REST.
+The [SDK](../../README.md) does this work.
 
 You can use it in two ways. Run it unchanged to see your first value. Then
-replace the function `measure` in `src/main.c`.
+replace the functions in `src/main.c` and `src/led.c`.
 
 If you write the messages yourself, for another language or an existing
 application, read [Messages](../../docs/messages.md). It describes each byte that Dovecave
@@ -18,8 +19,9 @@ Raspberry Pi 3B, against a public server. Values, commands, updates, the return
 to the old firmware and crash reports worked. That image had other keys and the
 test options, and its code was not yet divided into the SDK and the sample. The
 present image was built, but nobody ran it. A loss of power during an update was not
-tested. The sample also has a configuration for `native_sim`. It has none for
-the nRF54L15 DK.
+tested. The sample also has a configuration for `native_sim`, and one for the
+nRF54L15 DK without MCUboot and thus without updates. Version 0.8.0 with the
+functions of the API had no test on hardware.
 
 ## Before you start
 
@@ -103,7 +105,8 @@ the device is not active. Correct the cause, then enter `dovecave hello`.
 
 | File | Content | For your product |
 |------|---------|------------------|
-| `src/main.c` | Sensors, function for the self-test, start of the SDK | Replace the measurements |
+| `src/main.c` | Sensors, message `/temperature`, function for the self-test, start of the SDK | Replace the measurements |
+| `src/led.c` | Functions `GET /led` and `PUT /led` | Replace them with your functions |
 | `product.conf` | Identifiers and author key of the product | Your values |
 | `prj.conf`, `VERSION` | Options, sequence number and version | Increase both numbers with each release |
 | `src/crash.c`, `test-crash.conf` | Commands that crash the device, for a test | Remove |
@@ -118,6 +121,23 @@ generated number.
 The only setting is `interval_s`, the time between two measurements, from 15 to
 86400 seconds. In Dovecave you write `{"interval_s": 60}`. More settings go into
 the function `configure` of `struct dovecave_config`.
+
+## Functions and messages
+
+`src/led.c` describes two functions, and `src/main.c` one message.
+[Functions and messages](../../docs/api.md) describes the macros.
+
+| Address | Content as JSON |
+|---------|-----------------|
+| `GET /led` | `{"on": true, "colour": "green"}` |
+| `PUT /led` | `{"on": true, "colour": "green"}`. Without `colour` the light keeps its colour. |
+| Message `/temperature` | `{"temperature": 21.3}`, at most every 5 minutes |
+
+The colours are `red`, `green`, `blue` and `white`. After a restart the light is off.
+
+The Thingy:53 advertises every 417.5 ms, so that a call arrives earlier. This needs more
+energy than the default. Remove `CONFIG_COURIER_ADV_INTERVAL_IDLE_US` from
+`boards/thingy53_nrf5340_cpuapp.conf` for a device with a small battery.
 
 ## Update
 

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs the tests with a testcase.yaml on native_sim, and builds the samples for native_sim and
+# Runs the tests with a testcase.yaml on native_sim, and builds the samples for native_sim, and
 # diagnostics for the nRF54L15 DK, with Twister of Zephyr. build-boards.sh builds fw_update for the
-# board, because it needs keys.
+# board, because it needs keys, and dovecave, because it builds without sysbuild there.
 #
 #   scripts/test-twister.sh [arguments of twister]
 #

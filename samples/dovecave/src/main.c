@@ -1,7 +1,8 @@
 /*
  * Dovecave sample: a complete device for the server Dovecave. The SDK does the work. This file has
  * the measurements: the environment sensor and the battery of the Thingy:53. A board without them
- * sends "uptime_s" and "test_value", a generated number.
+ * sends "uptime_s" and "test_value", a generated number. It also sends the message "temperature" of
+ * the API. led.c has the functions of the API.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -12,9 +13,11 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/__assert.h>
 
+#include <dovecave/api.h>
 #include <dovecave/dovecave.h>
 
 #include "app_version.h"
+#include "led.h"
 
 LOG_MODULE_REGISTER(sample, LOG_LEVEL_INF);
 
@@ -57,6 +60,33 @@ static bool read_channel(const struct device *dev, enum sensor_channel channel, 
 	return true;
 }
 
+/* The range of the sensor BME688. */
+DOVECAVE_MESSAGE(temperature, "temperature", "Temperature",
+		 "The device sends the temperature at most every 5 minutes. A board without a sensor "
+		 "sends a generated value.",
+		 DECIMAL(temperature, REQUIRED, 2, -40, 85, "°C"));
+
+/* The server takes 60 messages per hour from a device, and the measurements below need places too. */
+#define TEMPERATURE_MS (5 * 60 * MSEC_PER_SEC)
+
+static void send_temperature(double value)
+{
+	static int64_t next;
+	int r;
+
+	if (k_uptime_get() < next) {
+		return;
+	}
+	r = dovecave_send(temperature, &(struct temperature){.temperature = value});
+	if (r == 0) {
+		LOG_INF("temperature queued");
+		next = k_uptime_get() + TEMPERATURE_MS;
+	} else {
+		/* For example before the device has its server. The next measurement tries again. */
+		LOG_WRN("temperature: %d", r);
+	}
+}
+
 static size_t measure(struct dovecave_value *values, size_t max, void *user_data)
 {
 	static uint32_t generated;
@@ -93,6 +123,7 @@ static size_t measure(struct dovecave_value *values, size_t max, void *user_data
 		values[n++] = (struct dovecave_value){
 			.channel = "test_value", .type = DOVECAVE_INT, .i = generated++ % 100};
 	}
+	send_temperature(has_temperature ? (double)temperature : 20.0 + (generated % 50) / 10.0);
 	return n;
 }
 
@@ -111,12 +142,14 @@ int main(void)
 {
 	static const struct dovecave_config config = {
 		.measure = measure,
+		.identify = led_identify,
 		.self_test = self_test,
 	};
 	int r;
 
 	LOG_INF("Dovecave sample %s. Experimental, no cryptographic review.",
 		APP_VERSION_STRING);
+	led_init();
 	r = dovecave_start(&config);
 	if (r != 0) {
 		LOG_ERR("dovecave_start: %d", r);

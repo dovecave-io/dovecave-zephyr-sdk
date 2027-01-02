@@ -1,7 +1,7 @@
 #!/bin/bash
-# Builds the samples diagnostics and fw_update for the nRF54L15 DK, and fw_update as the field
-# variant too. It checks that a debug port lock in the device image alone does not build. Prints the
-# sizes of the linker. The sample dovecave has no configuration for this board.
+# Builds the samples for the nRF54L15 DK, and fw_update as the field variant too. It checks that a
+# debug port lock in the device image alone does not build. Prints the sizes of the linker. The
+# sample dovecave has no MCUboot on this board.
 #
 #   scripts/build-boards.sh
 set -u
@@ -22,7 +22,7 @@ variant() { # name sample [cmake args]
         failed=1
     fi
 }
-for s in diagnostics fw_update; do
+for s in diagnostics fw_update dovecave; do
     variant "$s-nrf54l15" "$s"
 done
 # The same sample without the module, for its size.
@@ -30,7 +30,7 @@ variant diagnostics-off-nrf54l15 diagnostics -DCONFIG_DOVECAVE_DIAGNOSTICS=n \
     -DCONFIG_DOVECAVE_DIAGNOSTICS_LOG=n
 variant fw_update-diagnostics-nrf54l15 fw_update -DSB_CONFIG_SAMPLE_DIAGNOSTICS=y
 # No image may use the last 4 KB of the RAM, and MCUboot may not erase the RAM.
-for i in diagnostics-nrf54l15 fw_update-diagnostics-nrf54l15/fw_update \
+for i in diagnostics-nrf54l15 dovecave-nrf54l15 fw_update-diagnostics-nrf54l15/fw_update \
     fw_update-diagnostics-nrf54l15/mcuboot; do
     if ! grep -Eq "^RAM +0x0*20000000 +0x0*3f000 " "$OUT/$i/zephyr/zephyr.map" ||
         ! grep -Eq "^DovecaveDiag +0x0*2003f000 +0x0*1000 " "$OUT/$i/zephyr/zephyr.map" ||
