@@ -272,6 +272,7 @@ ZTEST(api, test_4_send)
 {
 	static const struct dovecave_ids ids = {{1}, {2}};
 	const double humidity = 40.25;
+	static struct sent hello;
 
 	zassert_equal(example_button(1), -EAGAIN);
 	zassert_ok(dovecave_start(NULL));
@@ -286,6 +287,12 @@ ZTEST(api, test_4_send)
 	zassert_ok(dovecave_ids_set(&ids));
 	zassert_ok(example_temperature(21.3, NULL));
 	expect("dc/hello");
+	hello = last;
+	/* The message overtakes the hello, and the server checks it with the earlier firmware. */
+	expect("temperature");
+	answer(CODE(4, 4));
+	nothing(K_SECONDS(60));
+	last = hello;
 	answer(CODE(2, 4));
 	expect("temperature");
 	zassert_equal(last.format, COURIER_FORMAT_CBOR);
@@ -311,7 +318,7 @@ ZTEST(api, test_5_repeat)
 	static const struct {
 		uint8_t code;
 		int wait_s;
-	} again[] = {{CODE(5, 3), 30}, {CODE(4, 29), 300}, {0, 30}};
+	} again[] = {{CODE(5, 3), 30}, {CODE(4, 29), 300}, {0, 120}};
 
 	zassert_ok(example_button(7));
 	expect("button");

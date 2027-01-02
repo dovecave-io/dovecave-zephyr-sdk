@@ -22,6 +22,8 @@ LOG_MODULE_DECLARE(dovecave, CONFIG_DOVECAVE_LOG_LEVEL);
 /* A content of the largest size fits. The assertion of DOVECAVE_MESSAGE counts the address too. */
 #define CONTENT_MAX DC_API_MESSAGE_MAX
 #define CODE_CONFLICT 0x89
+#define REPEAT_MS (30 * (int64_t)MSEC_PER_SEC)
+#define REPEAT_SHIFT_MAX 5
 
 /* The version of the description. An image has exactly one, so the record is here. */
 static const struct dc_desc_version version
@@ -93,6 +95,12 @@ enum state {
 
 static struct message {
 	enum state state;
+	/* Queued before the server confirmed the hello of this start: it can still know the earlier
+	 * firmware and check the message against the wrong description.
+	 */
+	bool early;
+	/* Answers "not stored" in a row. */
+	uint8_t again;
 	const struct dc_api_entry *entry;
 	int64_t at;
 	size_t len;
@@ -119,9 +127,18 @@ static void on_result(const struct courier_result *result, void *user_data)
 	switch (client_answer(result, &again)) {
 	case ANSWER_REPEAT:
 		LOG_WRN("%s: not stored by the server, again later", m->entry->address);
+		/* 30 s, 1, 2, 4, 8, then each 16 minutes: the cause can be a missing description. */
+		again = MAX(again, k_uptime_get() + (REPEAT_MS << m->again));
+		m->again = MIN(m->again + 1, REPEAT_SHIFT_MAX);
 		set_state(m, WAITING, again);
 		break;
 	case ANSWER_REFUSED:
+		if (m->early) {
+			LOG_WRN("%s: the server does not know this firmware yet, again later",
+				m->entry->address);
+			set_state(m, WAITING, k_uptime_get());
+			break;
+		}
 		LOG_WRN("%s: refused by the server, answer %u.%02u", m->entry->address,
 			result->code >> 5, result->code & 0x1f);
 		set_state(m, FREE, 0);
@@ -149,6 +166,7 @@ int dc_api_send(const struct dc_api_entry *entry, const void *values)
 {
 	struct message *m = NULL;
 	int n = 0, r = client_introduce();
+	const bool early = !client_accepted();
 
 	if (r != 0) {
 		return r;
@@ -162,6 +180,8 @@ int dc_api_send(const struct dc_api_entry *entry, const void *values)
 	}
 	if (m != NULL && n >= 0) {
 		m->entry = entry;
+		m->early = early;
+		m->again = 0;
 		m->len = (size_t)n;
 		/* Before the call: the answer can come before the call returns. */
 		m->state = QUEUED;
@@ -196,6 +216,7 @@ void api_repeat(void)
 		due = m->state == WAITING && now >= m->at;
 		if (due) {
 			m->state = QUEUED;
+			m->early = false;
 		}
 		k_mutex_unlock(&lock);
 		if (!due) {

@@ -46,7 +46,7 @@ a POST has no values.
 
 The arguments of all macros: a name in C, the address, a title, a description and up
 to 16 fields. The address has no `/` at the start. Its parts have `a-z`, `0-9`, `-`
-and `_`. The first part is not `dc` and not `diag`.
+and `_`. The first part is not `app`, `dc` or `diag`.
 
 The body runs in the Courier thread. It returns within a few milliseconds and does
 not call `dovecave_send()`. Give longer work to a work queue of your own.
@@ -98,6 +98,11 @@ int r = dovecave_send(temperature, &(struct temperature){.temperature = 21.3});
 `dovecave_send()` is for the same file as the macro. With the return value 0 the
 message is in the flash memory. It survives a restart and waits for a gateway. The
 SDK sends it again until Dovecave confirms it.
+
+Dovecave takes a message only with the description of the running firmware. If you flash
+by cable, upload the description with `dovecave-sign describe`. Until then the messages
+wait in the device, and it sends them again after 30 seconds and later at most every 16
+minutes.
 
 - A message can arrive twice if an answer was lost. Messages can arrive in another
   order.

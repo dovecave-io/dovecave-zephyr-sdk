@@ -543,6 +543,16 @@ int client_introduce(void)
 	return r;
 }
 
+bool client_accepted(void)
+{
+	bool accepted;
+
+	k_mutex_lock(&lock, K_FOREVER);
+	accepted = app.accepted;
+	k_mutex_unlock(&lock);
+	return accepted;
+}
+
 /* Measurements that wait go out together, so a later message with them loses nothing. They wait for
  * at most five of these times: many messages of the product must not stop them.
  */
@@ -748,7 +758,6 @@ static void thread_fn(void *p1, void *p2, void *p3)
 	}
 	for (;;) {
 		uint32_t interval_s;
-		bool __maybe_unused accepted;
 
 		k_mutex_lock(&lock, K_FOREVER);
 		interval_s = app.settings.interval_s;
@@ -767,10 +776,7 @@ static void thread_fn(void *p1, void *p2, void *p3)
 		send_event();
 		send_data();
 #ifdef CONFIG_DOVECAVE_API
-		k_mutex_lock(&lock, K_FOREVER);
-		accepted = app.accepted;
-		k_mutex_unlock(&lock);
-		if (accepted) {
+		if (client_accepted()) {
 			api_repeat();
 		}
 #endif

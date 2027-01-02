@@ -2,6 +2,7 @@
 #ifndef DOVECAVE_INTERNAL_H_
 #define DOVECAVE_INTERNAL_H_
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <courier/client.h>
@@ -28,6 +29,8 @@ enum answer {
 
 /* For api.c. Introduces the device to the server if nobody did in this start. 0: a message may go out. */
 int client_introduce(void);
+/* True after the server confirmed the hello of this start, so it knows the running firmware. */
+bool client_accepted(void);
 /* A message of the product counts for the least time between two messages. */
 void client_message_queued(void);
 /* Courier thread. Also notes that the device is not active. */
